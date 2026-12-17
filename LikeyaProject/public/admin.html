@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0f0e0c">
+    <title>Панель управления — LikeyaProject</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: {
+            colors: { gold: { DEFAULT: '#c5a059', light: '#e6ca85', dark: '#9a7b38' }, vintage: { bg: '#0f0e0c', card: '#181613', sidebar: '#12100e', border: '#2a241c' } },
+            fontFamily: { serif: ['Cormorant Garamond', 'serif'], cinzel: ['Cinzel', 'serif'], sans: ['Montserrat', 'sans-serif'] } } } }
+    </script>
+</head>
+<body class="bg-vintage-bg text-gray-300 font-sans antialiased min-h-screen">
+<div class="max-w-5xl mx-auto w-full p-4 sm:p-6">
+    <div class="flex items-center justify-between border-b border-vintage-border pb-4 mb-6">
+        <a href="index.html" class="flex items-center space-x-2 text-gold hover:text-gold-light"><i class="fa-solid fa-arrow-left"></i><span class="text-xs uppercase tracking-wider font-semibold">На главную</span></a>
+        <h1 class="font-cinzel text-lg sm:text-xl font-bold text-gold">Панель управления</h1>
+    </div>
+
+    <div id="denied" class="hidden bg-vintage-card border border-vintage-border rounded-xl p-6 text-center text-sm"></div>
+
+    <div id="panel" class="hidden">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5 text-xs text-center">
+            <div class="bg-vintage-card border border-vintage-border rounded-lg p-3"><b id="tUsers" class="block text-xl text-gold">0</b>Пользователей</div>
+            <div class="bg-vintage-card border border-vintage-border rounded-lg p-3"><b id="tBanned" class="block text-xl text-red-400">0</b>Заблокировано</div>
+            <div class="bg-vintage-card border border-vintage-border rounded-lg p-3"><b id="tStaff" class="block text-xl text-gold">0</b>Админов и модераторов</div>
+            <div class="bg-vintage-card border border-vintage-border rounded-lg p-3"><b id="tPosts" class="block text-xl text-gold">0</b>Публикаций</div>
+        </div>
+
+        <div class="flex gap-2 mb-4 text-sm">
+            <button data-tab="users" class="tab flex-1 sm:flex-none px-5 py-2.5 rounded-lg border border-gold bg-gold/10 text-gold font-semibold">Пользователи</button>
+            <button data-tab="posts" class="tab flex-1 sm:flex-none px-5 py-2.5 rounded-lg border border-vintage-border text-gray-400 font-semibold">Публикации</button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 mb-4">
+            <input id="q" placeholder="Поиск по имени или e-mail" class="flex-1 bg-vintage-card border border-vintage-border rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold">
+            <select id="flt" class="bg-vintage-card border border-vintage-border rounded-lg px-3 py-2 text-sm text-white">
+                <option value="all">Все</option><option value="banned">Заблокированные</option><option value="staff">Администрация</option><option value="user">Обычные</option>
+            </select>
+        </div>
+        <p id="roleHint" class="text-[11px] text-gray-500 mb-3"></p>
+        <div id="list" class="space-y-2"></div>
+    </div>
+</div>
+
+<script>
+(async () => {
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const STAFF = ['Администратор', 'Модератор'];
+    const call = async (url, method = 'GET', body) => {
+        const r = await fetch('/api/admin/' + url, { method,
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.getItem('token') || '') },
+            body: body && JSON.stringify(body) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.message || 'Ошибка ' + r.status);
+        return d;
+    };
+    let data, posts = [], tab = 'users';
+    const deny = msg => { $('denied').textContent = msg; $('denied').classList.remove('hidden'); };
+
+    async function load() {
+        data = await call('users');
+        posts = await fetch('/api/presentations').then(r => r.json()).catch(() => posts);
+        if (!Array.isArray(posts)) posts = [];
+        $('panel').classList.remove('hidden');
+        $('tUsers').textContent = data.totals.users; $('tBanned').textContent = data.totals.banned;
+        $('tStaff').textContent = data.totals.staff; $('tPosts').textContent = data.totals.posts;
+        $('roleHint').textContent = data.me.role === 'Администратор'
+            ? 'Вы администратор: можете блокировать, выдавать и снимать модераторов.'
+            : 'Вы модератор: можете блокировать и разблокировать пользователей, но не выдавать роли.';
+        draw();
+    }
+
+    function drawPosts() {
+        const q = $('q').value.trim().toLowerCase();
+        const rows = posts.filter(p => !q || String(p.title).toLowerCase().includes(q) || String(p.author).toLowerCase().includes(q));
+        $('list').innerHTML = rows.map(p => `<div class="bg-vintage-card border border-vintage-border rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+                <img src="${esc(p.img || '')}" alt="" loading="lazy" class="w-16 h-16 rounded-lg object-cover bg-vintage-bg shrink-0" onerror="this.style.visibility='hidden'">
+                <div class="min-w-0">
+                    <a href="index.html?post=${p._id || p.id}" class="text-white font-semibold break-words hover:text-gold">${esc(p.title)}</a>
+                    <div class="text-[11px] text-gray-500 break-words">Автор: ${esc(p.author || 'неизвестно')} · ${esc(p.catName || '')} · ${esc(p.type || '')} · ${esc(p.date || '')}</div>
+                </div>
+            </div>
+            <div class="flex gap-2 text-xs">
+                <a href="index.html?post=${p._id || p.id}" class="flex-1 sm:flex-none text-center px-3 py-2 rounded-lg border border-vintage-border text-gray-300">Открыть</a>
+                <button data-act="delpost" data-id="${p._id || p.id}" class="flex-1 sm:flex-none px-3 py-2 rounded-lg border border-red-500/40 text-red-300"><i class="fa-regular fa-trash-can mr-1"></i>Удалить</button>
+            </div>
+        </div>`).join('') || '<p class="text-gray-500 text-sm">Публикаций нет.</p>';
+    }
+
+    function draw() {
+        if (tab === 'posts') return drawPosts();
+        const q = $('q').value.trim().toLowerCase(), f = $('flt').value, isAdmin = data.me.role === 'Администратор';
+        const rows = data.users.filter(u =>
+            (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)) &&
+            (f === 'all' || (f === 'banned' && u.banned) || (f === 'staff' && STAFF.includes(u.role)) || (f === 'user' && !STAFF.includes(u.role))));
+        $('list').innerHTML = rows.map(u => {
+            const boss = u.role === 'Администратор';
+            const canBan = !boss && !(u.role === 'Модератор' && !isAdmin);
+            const badge = u.banned ? '<span class="text-red-400">заблокирован</span>' : `<span class="${STAFF.includes(u.role) ? 'text-gold' : 'text-gray-400'}">${esc(u.role)}</span>`;
+            return `<div class="bg-vintage-card border ${u.banned ? 'border-red-500/40' : 'border-vintage-border'} rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                <div class="min-w-0 flex-1">
+                    <a href="profile.html?id=${u.id}" class="text-white font-semibold break-words hover:text-gold">${esc(u.name)}</a>
+                    <div class="text-[11px] text-gray-500 break-all">${esc(u.email)}</div>
+                    <div class="text-[11px] mt-1">${badge} · публикаций: ${u.posts} · с ${new Date(u.created).toLocaleDateString('ru-RU')}</div>
+                    ${u.banned && u.banReason ? `<div class="text-[11px] text-red-300 mt-1">Причина: ${esc(u.banReason)}</div>` : ''}
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    ${canBan ? (u.banned
+                        ? `<button data-act="unban" data-id="${u.id}" class="px-3 py-1.5 rounded-lg border border-green-500/40 text-green-300">Разблокировать</button>`
+                        : `<button data-act="ban" data-id="${u.id}" class="px-3 py-1.5 rounded-lg border border-red-500/40 text-red-300">Заблокировать</button>`) : ''}
+                    ${isAdmin && !boss ? (u.role === 'Модератор'
+                        ? `<button data-act="role" data-role="Пользователь" data-id="${u.id}" class="px-3 py-1.5 rounded-lg border border-vintage-border text-gray-300">Снять модератора</button>`
+                        : `<button data-act="role" data-role="Модератор" data-id="${u.id}" class="px-3 py-1.5 rounded-lg border border-gold/40 text-gold">Сделать модератором</button>`) : ''}
+                </div>
+            </div>`;
+        }).join('') || '<p class="text-gray-500 text-sm">Никого не найдено.</p>';
+    }
+
+    document.addEventListener('click', async e => {
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        const { act, id, role } = b.dataset;
+        try {
+            if (act === 'delpost') {
+                if (!confirm('Удалить эту публикацию навсегда?')) return;
+                const r = await fetch('/api/presentations/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + localStorage.getItem('token') } });
+                const d = await r.json().catch(() => ({}));
+                if (!r.ok) throw new Error(d.message || 'Ошибка ' + r.status);
+                await load(); return;
+            }
+            if (act === 'ban') {
+                const reason = prompt('Причина блокировки (необязательно):');
+                if (reason === null) return;
+                await call(`users/${id}/ban`, 'POST', { reason });
+            } else if (act === 'unban') await call(`users/${id}/unban`, 'POST');
+            else if (act === 'role') {
+                if (!confirm(role === 'Модератор' ? 'Выдать роль модератора?' : 'Снять роль модератора?')) return;
+                await call(`users/${id}/role`, 'POST', { role });
+            }
+            await load();
+        } catch (err) { alert(err.message); }
+    });
+    $('q').oninput = $('flt').onchange = () => data && draw();
+    document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+        tab = b.dataset.tab;
+        document.querySelectorAll('[data-tab]').forEach(x => x.className = 'tab flex-1 sm:flex-none px-5 py-2.5 rounded-lg border font-semibold ' + (x === b ? 'border-gold bg-gold/10 text-gold' : 'border-vintage-border text-gray-400'));
+        $('flt').classList.toggle('hidden', tab === 'posts');
+        $('roleHint').classList.toggle('hidden', tab === 'posts');
+        $('q').placeholder = tab === 'posts' ? 'Поиск по названию или автору' : 'Поиск по имени или e-mail';
+        data && draw();
+    });
+
+    if (!localStorage.getItem('token')) return deny('Войдите в аккаунт администратора или модератора.');
+    try { await load(); } catch (err) { deny(err.message === 'Нет доступа' ? 'У вас нет доступа к этой странице.' : err.message); }
+})();
+</script>
+</body>
+</html>
