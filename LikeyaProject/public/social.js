@@ -1,152 +1,179 @@
-// Подписки, уведомления, лайки, комментарии, каналы авторов
-const mongoose = require('mongoose');
-const { Schema, Types } = mongoose;
-const ref = { type: Schema.Types.ObjectId, required: true };
-
-const subS = new Schema({ user: ref, author: ref, since: { type: Date, default: Date.now }, seenAt: { type: Date, default: Date.now } });
-subS.index({ user: 1, author: 1 }, { unique: true });
-const likeS = new Schema({ user: ref, pres: ref });
-likeS.index({ user: 1, pres: 1 }, { unique: true });
-const Sub = mongoose.model('Sub', subS);
-const Like = mongoose.model('Like', likeS);
-const Comment = mongoose.model('Comment', new Schema({ pres: ref, user: ref, name: String, parent: Schema.Types.ObjectId, replyName: String, text: { type: String, required: true, maxlength: 1000 } }, { timestamps: true }));
-
-const Note = mongoose.model('Note', new Schema({ user: ref, fromName: String, kind: String, pres: ref, text: String, read: { type: Boolean, default: false } }, { timestamps: true }));
-
-const Profile = mongoose.model('Profile', new Schema({ user: { ...ref, unique: true }, avatar: String, cover: String }));
-
-module.exports = (app, { auth, Presentation, User }) => {
-  const run = fn => async (req, res) => {
-    try { await fn(req, res); } catch (e) { console.error(e); res.status(500).json({ message: 'Ошибка сервера' }); }
+(() => {
+  let stats = {}, notes = [];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const stat = id => stats[id] || { likes: 0, comments: 0, liked: false };
+  const byLikes = list => [...list].sort((a, b) => stat(b.id).likes - stat(a.id).likes);
+  const api = async (url, method = 'GET', body) => {
+    const headers = { 'Content-Type': 'application/json' };
+    if (localStorage.getItem('token')) Object.assign(headers, authHeaders());
+    const r = await fetch(`${API_URL}/social/${url}`, { method, headers, body: body && JSON.stringify(body) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.message);
+    return d;
   };
-  // гости тоже видят счётчики
-  const maybe = (req, res, next) => req.headers.authorization ? auth(req, res, next) : next();
-  const getPres = async id => Types.ObjectId.isValid(id) ? Presentation.findById(id).select('authorEmail title') : null;
+  // действие, требующее входа
+  const act = async fn => {
+    if (!window.currentUser) return openAuthModal('login');
+    try { await fn(); } catch (e) { showInfoModal('Ошибка', e.message); }
+  };
+  const btn = 'px-3 py-1.5 rounded-lg border border-vintage-border hover:border-gold transition';
+  const likeHtml = id => `<button data-like="${id}" aria-label="Лайк" class="${btn} ${stat(id).liked ? 'text-gold' : 'text-gray-400'}"><i class="${stat(id).liked ? 'fa-solid' : 'fa-regular'} fa-heart"></i> <span>${stat(id).likes}</span></button>`;
 
-  app.get('/api/social/stats', maybe, run(async (req, res) => {
-    const out = {};
-    const at = id => out[id] ||= { likes: 0, comments: 0, liked: false };
-    const count = M => M.aggregate([{ $group: { _id: '$pres', n: { $sum: 1 } } }]);
-    (await count(Like)).forEach(x => at(x._id).likes = x.n);
-    (await count(Comment)).forEach(x => at(x._id).comments = x.n);
-    if (req.user) (await Like.find({ user: req.user._id })).forEach(l => at(l.pres).liked = true);
-    res.json(out);
-  }));
+  async function refresh() {
+    stats = await api('stats').catch(() => stats);
+    document.querySelectorAll('[data-like]').forEach(b => b.outerHTML = likeHtml(b.dataset.like));
+    document.querySelectorAll('[data-count]').forEach(e => e.textContent = stat(e.dataset.count).comments);
+    renderPopularWidget();
+  }
 
-  app.post('/api/social/like/:id', auth, run(async (req, res) => {
-    if (!await getPres(req.params.id)) return res.status(404).json({ message: 'Материал не найден' });
-    const q = { user: req.user._id, pres: req.params.id };
-    if (!(await Like.deleteOne(q)).deletedCount) await Like.updateOne(q, q, { upsert: true });
-    res.json({});
-  }));
-
-  app.get('/api/social/comments/:id', maybe, run(async (req, res) => {
-    const p = await getPres(req.params.id);
-    if (!p) return res.json([]);
-    const list = await Comment.find({ pres: p._id }).sort({ _id: 1 });
-    res.json(list.map(c => ({
-      id: c._id, userId: c.user, parent: c.parent, replyName: c.replyName, name: c.name, text: c.text, date: c.createdAt,
-      canDelete: !!req.user && (String(c.user) === String(req.user._id) || p.authorEmail === req.user.email)
-    })));
-  }));
-
-  app.post('/api/social/comments/:id', auth, run(async (req, res) => {
-    const p = await getPres(req.params.id);
-    const text = String(req.body.text || '').trim().slice(0, 1000);
-    if (!p || !text) return res.status(400).json({ message: 'Напишите комментарий' });
-    const to = Types.ObjectId.isValid(req.body.replyTo) ? await Comment.findOne({ _id: req.body.replyTo, pres: p._id }) : null;
-    const name = req.user.fullName || 'Пользователь';
-    await Comment.create({ parent: to ? to.parent || to._id : undefined, replyName: to?.name, pres: p._id, user: req.user._id, name, text });
-    const me = String(req.user._id), targets = new Map();
-    const owner = p.authorEmail && await User.findOne({ email: p.authorEmail }).select('_id');
-    if (owner) targets.set(String(owner._id), 'comment');
-    if (to) targets.set(String(to.user), 'reply');
-    targets.delete(me);
-    for (const [user, kind] of targets) await Note.create({ user, kind, fromName: name, pres: p._id, text: text.slice(0, 80) });
-    res.json({});
-  }));
-
-  // удалить может только комментатор или автор публикации
-  app.delete('/api/social/comment/:id', auth, run(async (req, res) => {
-    const c = Types.ObjectId.isValid(req.params.id) && await Comment.findById(req.params.id);
-    if (!c) return res.status(404).json({ message: 'Комментарий не найден' });
-    const p = await getPres(String(c.pres));
-    if (String(c.user) !== String(req.user._id) && p?.authorEmail !== req.user.email)
-      return res.status(403).json({ message: 'Нет прав на удаление' });
-    await Comment.deleteMany({ $or: [{ _id: c._id }, { parent: c._id }] });
-    res.json({});
-  }));
-
-  app.get('/api/social/author/:presId', run(async (req, res) => {
-    const p = await getPres(req.params.presId);
-    const a = p?.authorEmail && await User.findOne({ email: p.authorEmail }).select('_id');
-    if (!a) return res.status(404).json({ message: 'У этого материала нет профиля автора' });
-    res.json({ id: a._id });
-  }));
-
-  // менять можно только свой аватар и фон: id берётся из токена
-  app.put('/api/social/profile', auth, run(async (req, res) => {
-    const set = {};
-    for (const k of ['avatar', 'cover']) {
-      const v = req.body[k];
-      if (v === undefined) continue;
-      if (typeof v !== 'string' || v.length > 900000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v))
-        return res.status(400).json({ message: 'Картинка не подходит или слишком большая' });
-      set[k] = v;
-    }
-    await Profile.updateOne({ user: req.user._id }, set, { upsert: true });
-    res.json({});
-  }));
-
-  app.get('/api/social/user/:id', maybe, run(async (req, res) => {
-    const u = Types.ObjectId.isValid(req.params.id) && await User.findById(req.params.id);
-    if (!u) return res.status(404).json({ message: 'Пользователь не найден' });
-    const posts = await Presentation.find({ authorEmail: u.email }).select('title img type').sort({ _id: -1 });
-    const people = async (q, field) => {
-      const ids = (await Sub.find(q)).map(s => s[field]);
-      const pics = new Map((await Profile.find({ user: { $in: ids } }).select('user avatar')).map(x => [String(x.user), x.avatar]));
-      return (await User.find({ _id: { $in: ids } }).select('fullName')).map(x => ({ id: x._id, name: x.fullName || 'Пользователь', avatar: pics.get(String(x._id)) }));
-    };
-    const mine = !!req.user && String(req.user._id) === String(u._id);
-    const liked = mine ? await Presentation.find({ _id: { $in: (await Like.find({ user: u._id })).map(l => l.pres) } }).select('title') : null;
-    const pic = await Profile.findOne({ user: u._id });
-    res.json({
-      avatar: pic?.avatar, cover: pic?.cover, email: mine ? u.email : undefined,
-      id: u._id, name: u.fullName || 'Пользователь', role: u.role, mine,
-      subscribed: !!req.user && !!await Sub.exists({ user: req.user._id, author: u._id }),
-      followers: await people({ author: u._id }, 'user'), following: await people({ user: u._id }, 'author'),
-      likes: await Like.countDocuments({ pres: { $in: posts.map(p => p._id) } }),
-      posts: posts.map(p => ({ id: p._id, title: p.title, img: p.img, type: p.type })), liked: liked && liked.map(p => ({ id: p._id, title: p.title }))
+  // карточки: лайки, комментарии, ссылка на канал
+  const cards = renderPresentations;
+  window.renderPresentations = (items = presentations) => {
+    cards(items);
+    [...document.getElementById('presentationsGrid').children].forEach((card, i) => {
+      const id = items[i]?.id;
+      if (!id) return;
+      const name = card.querySelector('[title^="Автор"]');
+      if (name) { name.dataset.channel = id; name.classList.add('cursor-pointer', 'underline'); }
+      card.insertAdjacentHTML('beforeend', `<div class="px-4 pb-3 flex items-center gap-2 text-xs">${likeHtml(id)}<button data-open="${id}" class="${btn} text-gray-400"><i class="fa-regular fa-comment"></i> <span data-count="${id}">${stat(id).comments}</span></button></div>`);
     });
-  }));
+  };
 
-  app.post('/api/social/subscribe/:authorId', auth, run(async (req, res) => {
-    const author = req.params.authorId;
-    if (!Types.ObjectId.isValid(author) || author === String(req.user._id))
-      return res.status(400).json({ message: 'Нельзя подписаться' });
-    const q = { user: req.user._id, author };
-    if (!(await Sub.deleteOne(q)).deletedCount) await Sub.create(q);
-    res.json({});
-  }));
+  // популярное = по лайкам
+  const widget = renderPopularWidget;
+  window.renderPopularWidget = () => {
+    const saved = presentations;
+    presentations = byLikes(saved);
+    try { widget(); } finally { presentations = saved; }
+  };
+  const tabs = switchTab;
+  window.switchTab = tab => { tabs(tab); if (tab === 'popular') renderPresentations(byLikes(presentations)); };
 
-  // уведомления = публикации авторов, вышедшие после подписки
-  app.get('/api/social/notifications', auth, run(async (req, res) => {
-    const list = [];
-    for (const s of await Sub.find({ user: req.user._id })) {
-      const a = await User.findById(s.author);
-      if (!a) continue;
-      const items = await Presentation.find({ authorEmail: a.email, _id: { $gt: Types.ObjectId.createFromTime(Math.floor(s.since / 1000)) } })
-        .select('title').sort({ _id: -1 }).limit(20);
-      items.forEach(p => list.push({ presId: p._id, title: p.title, author: a.fullName, date: p._id.getTimestamp(), unread: p._id.getTimestamp() > s.seenAt }));
+  // окно материала: комментарии скрыты и открываются сбоку (на телефоне снизу)
+  const content = document.getElementById('modalContent');
+  const wrap = document.createElement('div');
+  wrap.className = 'flex-1 min-h-0 flex flex-col md:flex-row';
+  content.before(wrap); wrap.append(content); content.classList.add('min-h-0', 'min-w-0');
+  const panel = document.createElement('div');
+  panel.className = 'hidden shrink-0 overflow-y-auto p-3 text-xs space-y-2 border-t md:border-t-0 md:border-l border-vintage-border h-[45%] md:h-auto md:w-80';
+  wrap.append(panel);
+  const toggle = document.createElement('button');
+  toggle.className = 'shrink-0 border-t border-vintage-border py-2 text-xs text-gold';
+  toggle.innerHTML = '<i class="fa-regular fa-comments"></i> Комментарии';
+  toggle.onclick = () => panel.classList.toggle('hidden');
+  wrap.after(toggle);
+  let replyTo = null;
+  async function showPanel(id) {
+    const list = await api(`comments/${id}`).catch(() => []);
+    if (panel.dataset.id !== id) return;
+    const item = presentations.find(p => p.id === id);
+    replyTo = null;
+    const one = c => `<div class="bg-vintage-bg/60 rounded-lg p-2 break-words ${c.parent ? 'ml-5' : ''}"><button data-user="${c.userId}" class="text-gold font-bold">${esc(c.name)}</button>
+      <p class="text-gray-300 whitespace-pre-wrap">${c.replyName ? `<span class="text-gray-500">@${esc(c.replyName)} </span>` : ''}${esc(c.text)}</p>
+      <button data-reply="${c.id}" data-name="${esc(c.name)}" class="text-gray-500">Ответить</button>${c.canDelete ? ` <button data-del="${c.id}" class="text-red-400 ml-3">Удалить</button>` : ''}</div>`;
+    const tree = list.filter(c => !c.parent).map(c => one(c) + list.filter(r => r.parent === c.id).map(one).join('')).join('');
+    panel.innerHTML = `<div class="flex items-center justify-between gap-2"><button data-channel="${id}" class="text-gold underline">${esc(item?.author || 'Автор')}</button>${likeHtml(id)}</div>
+      ${tree || '<p class="text-gray-500">Комментариев пока нет.</p>'}
+      <div class="flex gap-2"><input maxlength="1000" placeholder="Ваш комментарий" class="flex-1 min-w-0 bg-vintage-bg border border-vintage-border rounded px-3 py-2 text-white"><button data-send class="bg-gold text-vintage-bg font-semibold px-3 rounded-lg"><i class="fa-solid fa-paper-plane"></i></button></div>`;
+  }
+  const open = openModal;
+  window.openModal = id => {
+    open(id);
+    panel.dataset.id = id;
+    panel.innerHTML = '';
+    panel.classList.add('hidden');
+    showPanel(id);
+  };
+
+  // быстрые слайды: соседние загружаются заранее
+  const viewer = renderSlideViewer;
+  window.renderSlideViewer = () => {
+    viewer();
+    const s = window.activeSlidesList, i = window.currentSlideIndex;
+    [s[i + 1], s[i + 2], s[i - 1]].filter(Boolean).forEach(src => new Image().src = src);
+  };
+
+  // сжимаем картинки перед загрузкой
+  async function shrink(file) {
+    if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) return file;
+    const img = await createImageBitmap(file);
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const c = Object.assign(document.createElement('canvas'), { width: img.width * k, height: img.height * k });
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(img, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    return b && b.size < file.size ? new File([b], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+  }
+  const save = savePresentationToDB;
+  window.savePresentationToDB = async fd => {
+    if (fd.get('type') === 'IMAGES') {
+      const files = fd.getAll('files');
+      fd.delete('files');
+      for (const f of files) fd.append('files', await shrink(f).catch(() => f));
     }
-    (await Note.find({ user: req.user._id }).sort({ _id: -1 }).limit(30)).forEach(n => list.push({ presId: n.pres, author: n.fromName, date: n.createdAt, unread: !n.read,
-      title: (n.kind === 'reply' ? 'Ответ вам: ' : 'Комментарий к вашей публикации: ') + n.text }));
-    res.json(list.sort((x, y) => y.date - x.date).slice(0, 30));
-  }));
+    return save(fd);
+  };
 
-  app.post('/api/social/seen', auth, run(async (req, res) => {
-    await Sub.updateMany({ user: req.user._id }, { seenAt: new Date() });
-    await Note.updateMany({ user: req.user._id }, { read: true });
-    res.json({});
-  }));
-};
+  // канал автора и уведомления
+  const box = document.createElement('div');
+  box.className = 'fixed inset-0 z-40 bg-black/85 flex items-center justify-center p-4 hidden';
+  document.body.append(box);
+  const show = html => {
+    box.innerHTML = `<div class="bg-vintage-card border border-vintage-border rounded-xl w-full max-w-lg max-h-[85vh] overflow-y-auto p-5 space-y-3 text-sm text-gray-300"><button data-close class="float-right text-gray-400">Закрыть</button>${html}</div>`;
+    box.classList.remove('hidden');
+  };
+  const row = (id, title, extra) => `<button data-open="${id}" class="block w-full text-left ${btn}"><span class="text-gray-100">${esc(title)}</span><span class="block text-xs text-gray-500">${esc(extra)}</span></button>`;
+  const profile = id => location.href = `profile.html?id=${encodeURIComponent(id)}`;
+  const channel = presId => api(`author/${presId}`).then(a => profile(a.id)).catch(e => showInfoModal('Профиль', e.message));
+
+  const bell = document.createElement('button');
+  bell.className = 'fixed right-4 bottom-24 z-30 bg-vintage-card border border-gold text-gold rounded-full min-w-[48px] h-12 px-3 hidden';
+  bell.setAttribute('aria-label', 'Уведомления');
+  document.body.append(bell);
+  async function loadNotes() {
+    bell.classList.toggle('hidden', !window.currentUser);
+    notes = window.currentUser ? await api('notifications').catch(() => []) : [];
+    const n = notes.filter(x => x.unread).length;
+    bell.innerHTML = `<i class="fa-solid fa-bell"></i>${n ? ` <b>${n}</b>` : ''}`;
+  }
+  bell.onclick = async () => {
+    await loadNotes();
+    show(`<h2 class="font-serif text-xl font-bold text-gold">Уведомления</h2>${notes.map(x => row(x.presId, `${x.unread ? '● ' : ''}${x.title}`, `${x.author}, ${new Date(x.date).toLocaleDateString('ru-RU')}`)).join('') || '<p>Подпишитесь на автора, и его новые публикации появятся здесь.</p>'}`);
+    await api('seen', 'POST').catch(() => {});
+    loadNotes();
+  };
+
+  document.addEventListener('click', async e => {
+    if (e.target === box || e.target.closest('[data-close]')) return box.classList.add('hidden');
+    const t = e.target.closest('[data-like],[data-open],[data-channel],[data-send],[data-del],[data-user],[data-reply]');
+    if (!t) return;
+    const d = t.dataset, id = panel.dataset.id;
+    if (d.like) act(async () => { await api(`like/${d.like}`, 'POST'); await refresh(); });
+    else if (d.channel) channel(d.channel);
+    else if (d.user) profile(d.user);
+    else if (d.reply) {
+      replyTo = d.reply;
+      const input = panel.querySelector('input');
+      input.placeholder = `Ответ для ${d.name}`; input.focus();
+    }
+    else if (d.open) {
+      box.classList.add('hidden');
+      if (!presentations.some(p => p.id === d.open)) await fetchPresentationsFromDB();
+      openModal(d.open);
+    } else if ('send' in d) act(async () => {
+      const text = panel.querySelector('input').value.trim();
+      if (!text) return;
+      t.disabled = true;
+      try { await api(`comments/${id}`, 'POST', { text, replyTo }); await showPanel(id); await refresh(); } finally { t.disabled = false; }
+    });
+    else if (d.del) act(async () => { await api(`comment/${d.del}`, 'DELETE'); await showPanel(id); await refresh(); });
+  });
+
+  const userUI = window.renderUserUI;
+  window.renderUserUI = u => { userUI(u); refresh(); loadNotes(); };
+  setInterval(loadNotes, 60000);
+  const q = new URLSearchParams(location.search);
+  if (q.get('user')) profile(q.get('user'));
+  if (q.get('post')) fetchPresentationsFromDB().then(() => openModal(q.get('post')));
+})();
