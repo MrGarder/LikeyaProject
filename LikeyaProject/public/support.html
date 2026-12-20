@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0f0e0c">
+    <title>Техподдержка — LikeyaProject</title>
+    <script src="/ban.js"></script>
+    <script>if (!localStorage.getItem('token')) location.replace('/login.html');</script>
+    <link rel="stylesheet" href="/tailwind.css">
+    <link rel="stylesheet" href="/ui.css">
+    <script src="/player.js"></script>
+    <script src="/ui.js" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+        .bubble { animation: pop .22s cubic-bezier(.16,1,.3,1) both; }
+        textarea:focus, input:focus { outline: none; border-color: #c5a059; }
+    </style>
+</head>
+<body class="bg-vintage-bg text-gray-300 font-sans antialiased overflow-hidden">
+<div id="app" class="max-w-5xl mx-auto w-full flex flex-col p-3 sm:p-5" style="height:calc(100dvh - 3.75rem - env(safe-area-inset-bottom))">
+    <div class="flex items-center justify-between border-b border-vintage-border pb-3 mb-3 shrink-0">
+        <a href="index.html" class="flex items-center space-x-2 text-gold hover:text-gold-light"><i class="fa-solid fa-arrow-left"></i><span class="text-xs uppercase tracking-wider font-semibold">На главную</span></a>
+        <h1 id="title" class="font-cinzel text-lg sm:text-xl font-bold text-gold">Техподдержка</h1>
+    </div>
+
+    <div id="loading" class="text-center text-sm text-gray-500 py-10">Загрузка…</div>
+
+    <!-- ПОЛЬЗОВАТЕЛЬ: один чат с поддержкой -->
+    <section id="userView" class="hidden flex-1 min-h-0 flex flex-col bg-vintage-card border border-vintage-border rounded-xl overflow-hidden">
+        <div class="shrink-0 px-4 py-3 border-b border-vintage-border flex items-center gap-3 bg-vintage-bg/60">
+            <img src="/icons/icon-192.png" alt="" class="w-9 h-9 rounded-full">
+            <div class="min-w-0"><div class="text-sm font-semibold text-gray-100">Служба поддержки LikeyaProject</div><div class="text-[11px] text-gray-500">Отвечают администраторы. Обычно — в течение дня.</div></div>
+        </div>
+        <div id="uList" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-2"></div>
+        <div id="uClosed" class="hidden shrink-0 text-center text-[11px] text-gray-500 py-1.5 border-t border-vintage-border">Обращение закрыто. Напишите сообщение — оно откроется снова.</div>
+        <div class="shrink-0 p-2 sm:p-3 border-t border-vintage-border flex items-end gap-2">
+            <textarea id="uText" rows="1" maxlength="2000" placeholder="Опишите проблему или вопрос…" class="flex-1 min-w-0 bg-vintage-bg border border-vintage-border rounded-2xl px-4 py-2.5 text-white text-base resize-none max-h-32"></textarea>
+            <button id="uSend" aria-label="Отправить" class="shrink-0 w-11 h-11 rounded-full flex items-center justify-center" style="background:#c5a059;color:#0f0e0c"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </section>
+
+    <!-- СОТРУДНИК: список обращений и переписка -->
+    <section id="staffView" class="hidden flex-1 min-h-0 flex gap-3">
+        <aside id="sList" class="w-full md:w-80 shrink-0 flex flex-col min-h-0 bg-vintage-card border border-vintage-border rounded-xl overflow-hidden">
+            <div class="shrink-0 flex text-xs font-semibold border-b border-vintage-border">
+                <button data-tab="open" class="flex-1 py-3">Открытые</button>
+                <button data-tab="closed" class="flex-1 py-3">Закрытые</button>
+            </div>
+            <div id="threads" class="flex-1 min-h-0 overflow-y-auto divide-y divide-vintage-border"></div>
+        </aside>
+        <div id="sChat" class="hidden md:flex flex-1 min-w-0 min-h-0 flex-col bg-vintage-card border border-vintage-border rounded-xl overflow-hidden">
+            <div id="sEmpty" class="m-auto text-sm text-gray-500 px-6 text-center">Выберите обращение слева</div>
+            <div id="sBox" class="hidden flex-1 min-h-0 flex flex-col">
+                <div class="shrink-0 px-3 py-2.5 border-b border-vintage-border flex items-center gap-2 bg-vintage-bg/60">
+                    <button id="sBack" aria-label="К списку" class="md:hidden w-9 h-9 rounded-full border border-vintage-border text-gold"><i class="fa-solid fa-arrow-left"></i></button>
+                    <div class="min-w-0 flex-1"><div id="sName" class="text-sm font-semibold text-gray-100 truncate"></div><div id="sMail" class="text-[11px] text-gray-500 truncate"></div></div>
+                    <button id="sStatus" class="shrink-0 text-[11px] px-3 py-2 rounded-lg border border-vintage-border text-gray-300 hover:border-gold"></button>
+                </div>
+                <div id="sMsgs" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-2"></div>
+                <div class="shrink-0 p-2 sm:p-3 border-t border-vintage-border flex items-end gap-2">
+                    <textarea id="sText" rows="1" maxlength="2000" placeholder="Ответ пользователю…" class="flex-1 min-w-0 bg-vintage-bg border border-vintage-border rounded-2xl px-4 py-2.5 text-white text-base resize-none max-h-32"></textarea>
+                    <button id="sSend" aria-label="Отправить" class="shrink-0 w-11 h-11 rounded-full flex items-center justify-center" style="background:#c5a059;color:#0f0e0c"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+(async () => {
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const tok = () => localStorage.getItem('token') || '';
+    const api = async (url, method = 'GET', body) => {
+        const r = await fetch('/api/support/' + url, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok() }, body: body && JSON.stringify(body) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.message || 'Ошибка ' + r.status);
+        return d;
+    };
+    const when = d => { const x = new Date(d), t = x.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); return x.toDateString() === new Date().toDateString() ? t : x.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + t; };
+    const fine = matchMedia('(pointer:fine)').matches;
+    const grow = el => { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 128) + 'px'; };
+    const flash = text => { const t = document.createElement('div'); t.textContent = text; t.className = 'fixed left-1/2 -translate-x-1/2 top-4 z-[100] bg-red-500/90 text-white text-xs px-4 py-2 rounded-full'; t.style.animation = 'pop .25s ease both'; document.body.append(t); setTimeout(() => t.remove(), 3000); };
+
+    // список сообщений: пузыри, прокрутка вниз только если человек и так внизу
+    function paint(box, msgs, mine, intro) {
+        const key = msgs.length + ':' + (msgs.at(-1)?.id || '');
+        if (box._key === key) return;
+        const stick = !box._key || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+        const fresh = box._key ? msgs.length - (box._n || 0) : 0;
+        box._key = key; box._n = msgs.length;
+        const html = msgs.map((m, i) => {
+            const me = m.from === mine;
+            return `<div class="flex ${me ? 'justify-end' : 'justify-start'}"><div class="${i >= msgs.length - fresh ? 'bubble ' : ''}max-w-[85%] rounded-2xl px-3.5 py-2 ${me ? 'rounded-br-md bg-gold/90 text-vintage-bg' : 'rounded-bl-md bg-vintage-bg border border-vintage-border text-gray-200'}">
+                ${me ? '' : `<div class="text-[10px] text-gold mb-0.5 font-semibold">${esc(m.from === 'staff' ? (m.name || 'Поддержка') : (m.name || 'Пользователь'))}</div>`}
+                <div class="text-sm whitespace-pre-wrap break-words">${esc(m.text)}</div>
+                <div class="text-[10px] mt-0.5 text-right ${me ? 'text-vintage-bg/60' : 'text-gray-500'}">${when(m.at)}</div></div></div>`;
+        }).join('');
+        box.innerHTML = (intro && !msgs.length ? intro : '') + html;
+        if (stick) box.scrollTop = box.scrollHeight;
+    }
+    const hello = `<div class="flex justify-start"><div class="bubble max-w-[85%] rounded-2xl rounded-bl-md bg-vintage-bg border border-vintage-border px-3.5 py-2.5 text-sm text-gray-200"><div class="text-[10px] text-gold mb-0.5 font-semibold">Поддержка</div>Здравствуйте! Напишите, что случилось: ошибка, вопрос по оплате, жалоба или идея. Мы ответим прямо здесь.</div></div>`;
+
+    let me;
+    try { me = (await (await fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + tok() } })).json()).user; } catch { /* ниже */ }
+    $('loading').classList.add('hidden');
+    if (!me) return $('loading').classList.remove('hidden'), $('loading').textContent = 'Не удалось загрузить. Обновите страницу.';
+    const isStaff = ['Администратор', 'Модератор'].includes(me.role);
+
+    // ================= ПОЛЬЗОВАТЕЛЬ =================
+    if (!isStaff) {
+        $('userView').classList.remove('hidden');
+        const list = $('uList');
+        let busy = false;
+        const load = async () => {
+            if (busy || document.hidden) return;
+            try { const d = await api('me'); paint(list, d.messages, 'user', hello); $('uClosed').classList.toggle('hidden', d.status !== 'closed'); window.lkBadge && lkBadge(); } catch { /* нет сети */ }
+        };
+        const send = async () => {
+            const text = $('uText').value.trim(); if (!text || busy) return;
+            busy = true; $('uSend').disabled = true;
+            try { await api('me', 'POST', { text }); $('uText').value = ''; grow($('uText')); busy = false; list._key = null; await load(); }
+            catch (e) { flash(e.message); }
+            busy = false; $('uSend').disabled = false; $('uText').focus();
+        };
+        $('uSend').onclick = send;
+        $('uText').addEventListener('input', e => grow(e.target));
+        $('uText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && fine) { e.preventDefault(); send(); } });
+        await load();
+        setInterval(load, 5000);
+        document.addEventListener('visibilitychange', load);
+        return;
+    }
+
+    // ================= СОТРУДНИК =================
+    $('title').textContent = 'Обращения';
+    $('staffView').classList.remove('hidden');
+    let tab = 'open', openId = null, threads = [], sBusy = false;
+    const paintTabs = () => document.querySelectorAll('[data-tab]').forEach(b => { const on = b.dataset.tab === tab; b.className = 'flex-1 py-3 transition ' + (on ? 'text-gold border-b-2 border-gold bg-gold/5' : 'text-gray-400 border-b-2 border-transparent'); });
+
+    async function loadThreads() {
+        try { threads = await api('threads?status=' + tab); } catch { return; }
+        paintTabs();
+        $('threads').innerHTML = threads.map(t => `<button data-thread="${t.id}" class="w-full text-left px-3 py-3 transition hover:bg-gold/5 ${t.id === openId ? 'bg-gold/10' : ''}">
+            <div class="flex items-center justify-between gap-2"><span class="text-sm font-semibold text-gray-100 truncate">${esc(t.name || 'Без имени')}</span><span class="text-[10px] text-gray-500 shrink-0">${when(t.at)}</span></div>
+            <div class="flex items-center justify-between gap-2 mt-0.5"><span class="text-xs text-gray-400 truncate">${t.lastFrom === 'staff' ? 'Вы: ' : ''}${esc(t.last || '')}</span>${t.unread ? `<span class="shrink-0 bg-gold text-vintage-bg text-[10px] font-bold px-1.5 rounded-full">${t.unread}</span>` : ''}</div></button>`).join('')
+            || `<p class="p-6 text-center text-xs text-gray-500">${tab === 'open' ? 'Новых обращений нет.' : 'Закрытых обращений нет.'}</p>`;
+        window.lkBadge && lkBadge();
+    }
+    async function openThread(id, fromPoll) {
+        openId = id;
+        try {
+            const d = await api('threads/' + id);
+            if (openId !== id) return;
+            $('sEmpty').classList.add('hidden'); $('sBox').classList.remove('hidden');
+            $('sName').textContent = d.name || 'Без имени'; $('sMail').textContent = d.email || '';
+            $('sStatus').textContent = d.status === 'open' ? 'Закрыть обращение' : 'Открыть снова'; $('sStatus').dataset.next = d.status === 'open' ? 'closed' : 'open';
+            if (!fromPoll) { $('sMsgs')._key = null; if (innerWidth < 768) { $('sList').classList.add('hidden'); $('sChat').classList.remove('hidden'); $('sChat').classList.add('flex'); } }
+            paint($('sMsgs'), d.messages, 'staff');
+        } catch (e) { if (!fromPoll) flash(e.message); }
+    }
+    async function reply() {
+        const text = $('sText').value.trim(); if (!text || !openId || sBusy) return;
+        sBusy = true; $('sSend').disabled = true;
+        try { await api('threads/' + openId, 'POST', { text }); $('sText').value = ''; grow($('sText')); $('sMsgs')._key = null; await openThread(openId, true); await loadThreads(); }
+        catch (e) { flash(e.message); }
+        sBusy = false; $('sSend').disabled = false; $('sText').focus();
+    }
+    document.addEventListener('click', async e => {
+        const th = e.target.closest('[data-thread]'); if (th) return openThread(th.dataset.thread);
+        const tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; await loadThreads(); }
+    });
+    $('sBack').onclick = () => { openId = null; $('sChat').classList.add('hidden'); $('sChat').classList.remove('flex'); $('sList').classList.remove('hidden'); loadThreads(); };
+    $('sStatus').onclick = async () => {
+        try { await api(`threads/${openId}/status`, 'POST', { status: $('sStatus').dataset.next }); await loadThreads(); if ($('sStatus').dataset.next === 'closed' && tab === 'open') { $('sBox').classList.add('hidden'); $('sEmpty').classList.remove('hidden'); openId = null; if (innerWidth < 768) $('sBack').click(); } else await openThread(openId, true); }
+        catch (err) { flash(err.message); }
+    };
+    $('sSend').onclick = reply;
+    $('sText').addEventListener('input', e => grow(e.target));
+    $('sText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && fine) { e.preventDefault(); reply(); } });
+    await loadThreads();
+    setInterval(() => { if (document.hidden) return; loadThreads(); if (openId) openThread(openId, true); }, 6000);
+})();
+</script>
+</body>
+</html>
