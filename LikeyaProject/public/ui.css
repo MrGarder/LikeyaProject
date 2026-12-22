@@ -1,0 +1,97 @@
+/* Общие стили: плавность, отклик на нажатие, ускорение на телефонах */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+
+/* мгновенный отклик на касание (без задержки двойного тапа) */
+a,button,input,select,textarea,label,summary,[onclick],[role=button]{touch-action:manipulation}
+
+/* мягкая реакция на нажатие и наведение */
+:where(button,a,[onclick],label,select,summary){transition:scale .16s cubic-bezier(.2,.8,.2,1),background-color .2s ease,border-color .2s ease,color .2s ease,opacity .2s ease,box-shadow .25s ease}
+button:not(:disabled):active,[role=button]:active{scale:.94}
+[onclick]:not(button):active,a[class*="rounded"]:active{scale:.97}
+button:disabled{cursor:not-allowed}
+
+/* появление страницы и плавный уход при переходе */
+@keyframes lkIn{from{opacity:0}to{opacity:1}}
+@keyframes lkUp{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+body{animation:lkIn .32s ease both}
+html.lk-leave body{opacity:0;transition:opacity .14s ease}
+
+/* окна открываются плавно */
+[id$="Modal"]:not(.hidden){animation:lkIn .2s ease}
+[id$="Modal"]:not(.hidden)>div{animation:lkUp .28s cubic-bezier(.16,1,.3,1) both}
+.animate-fade-in{animation-duration:.4s}
+#presentationsGrid>.animate-fade-in:nth-child(1){animation-delay:0ms}
+#presentationsGrid>.animate-fade-in:nth-child(2){animation-delay:35ms}
+#presentationsGrid>.animate-fade-in:nth-child(3){animation-delay:70ms}
+#presentationsGrid>.animate-fade-in:nth-child(4){animation-delay:105ms}
+#presentationsGrid>.animate-fade-in:nth-child(5){animation-delay:140ms}
+#presentationsGrid>.animate-fade-in:nth-child(6){animation-delay:175ms}
+#presentationsGrid>.animate-fade-in:nth-child(7){animation-delay:210ms}
+#presentationsGrid>.animate-fade-in:nth-child(8){animation-delay:245ms}
+#presentationsGrid>.animate-fade-in:nth-child(9){animation-delay:280ms}
+#presentationsGrid>.animate-fade-in:nth-child(10){animation-delay:315ms}
+#presentationsGrid>.animate-fade-in:nth-child(11){animation-delay:350ms}
+#presentationsGrid>.animate-fade-in:nth-child(12){animation-delay:385ms}
+
+/* ускорение: фон рисуется один раз на отдельном слое (вместо дорогого background-attachment: fixed) */
+.global-main-bg{background:none!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);
+  background:linear-gradient(to bottom,rgba(15,14,12,.82) 0%,rgba(15,14,12,.90) 50%,rgba(15,14,12,.95) 100%),var(--lk-bg,url('https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=1600&auto=format&fit=crop')) center/cover no-repeat}
+
+/* карточки вне экрана не отрисовываются */
+#presentationsGrid>*{content-visibility:auto;contain-intrinsic-size:auto 330px}
+
+/* размытие фона сильно тормозит телефоны — там оно отключено */
+@media (max-width:1024px),(hover:none){
+  .backdrop-blur,.backdrop-blur-sm,.backdrop-blur-md,.backdrop-blur-lg,.parchment-bg,.card-glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  header.sticky{background:rgba(15,14,12,.97)!important}
+  .card-hover-effect:hover{transform:none;box-shadow:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---- масштабирование фото и сайтов ---- */
+.lk-zstage{position:relative;flex:1 1 0;min-height:0;width:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lk-zstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;-webkit-user-drag:none;max-width:none}
+.lk-zstage.lk-zoomed{cursor:grab}
+.lk-zstage.lk-zoomed:active{cursor:grabbing}
+.lk-zbar{position:absolute;left:50%;bottom:12px;translate:-50% 0;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:rgba(0,0,0,.68);border:1px solid rgba(197,160,89,.45);z-index:5}
+.lk-zbar button{min-width:40px;height:40px;padding:0 10px;border-radius:999px;color:#e6ca85;font-size:14px;display:flex;align-items:center;justify-content:center}
+.lk-zbar button:hover{background:rgba(197,160,89,.18)}
+.lk-zbar [data-zlabel]{font-size:12px;min-width:38px;text-align:center}
+.lk-ifwrap{position:relative;flex:1 1 0;min-height:500px;width:100%;overflow:hidden;border-radius:8px;border:1px solid #2a241c;background:#fff}
+.lk-ifwrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;transform-origin:0 0}
+
+/* ---- удобство на телефонах ---- */
+html{scroll-behavior:smooth;overscroll-behavior-y:none}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+[id$="Modal"]{overscroll-behavior:contain}
+@media (pointer:coarse){
+  [data-like],[data-clike],[data-reply],[data-del],[data-open]{min-height:40px}
+  .top-nav-item,.nav-item{-webkit-user-select:none;user-select:none}
+}
+@media (max-width:767px){
+  /* поля ввода не увеличивают страницу при фокусе на iPhone */
+  input,select,textarea{font-size:16px!important}
+  .nav-item{min-height:48px}
+  #sidebar{padding-top:env(safe-area-inset-top)}
+  header.sticky{height:calc(4rem + env(safe-area-inset-top))!important;padding-top:env(safe-area-inset-top)}
+  #uploadModal>div,#infoModal>div{max-height:92dvh}
+  #lkPlayer{padding-top:.4rem!important}
+}
+/* кнопка «наверх» */
+#lkUp{position:fixed;left:14px;bottom:calc(4.6rem + env(safe-area-inset-bottom));z-index:45;width:44px;height:44px;border-radius:999px;background:rgba(24,22,19,.92);border:1px solid rgba(197,160,89,.5);color:#e6ca85;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease}
+#lkUp.show{opacity:1;pointer-events:auto;transform:none}
+
+/* вертикальные материалы открываются в «телефонной» рамке */
+#presentationModal>div.lk-vertical{max-width:30rem!important}
+
+/* индикатор загрузки: появляется только если что-то грузится долго */
+#lkLoader{position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:0;transition:opacity .22s ease}
+#lkLoader.on{opacity:1}
+#lkLoader .lk-bar{position:absolute;top:0;left:0;height:3px;width:38%;background:linear-gradient(90deg,transparent,#c5a059,#e6ca85);box-shadow:0 0 10px rgba(230,202,133,.7);animation:lkBar 1.15s ease-in-out infinite}
+#lkLoader .lk-spin{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(10,9,8,.55);color:#e6ca85;font:500 13px Montserrat,system-ui,sans-serif;letter-spacing:.04em}
+#lkLoader.full{pointer-events:auto}
+#lkLoader.full .lk-spin{display:flex}
+#lkLoader .lk-ring{width:44px;height:44px;border-radius:999px;border:3px solid rgba(197,160,89,.25);border-top-color:#c5a059;animation:lkSpin .8s linear infinite}
+@keyframes lkBar{0%{transform:translateX(-100%)}100%{transform:translateX(280%)}}
+@keyframes lkSpin{to{transform:rotate(360deg)}}
