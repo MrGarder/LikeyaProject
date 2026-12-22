@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0f0e0c">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <title>Вход — LikeyaProject</title>
+    <script src="/ban.js"></script>
+    <link rel="stylesheet" href="/tailwind.css">
+    <link rel="stylesheet" href="/ui.css">
+    <script src="/ui.js" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        .gold-glow { text-shadow: 0 0 12px rgba(197,160,89,.4); }
+        input:focus, select:focus { outline: none; border-color: #c5a059; }
+    </style>
+</head>
+<body class="bg-vintage-bg text-gray-300 font-sans antialiased min-h-screen flex items-center justify-center p-4" style="padding-top:max(1rem,env(safe-area-inset-top));padding-bottom:max(1rem,env(safe-area-inset-bottom))">
+<main class="w-full max-w-md bg-vintage-card border border-vintage-border rounded-2xl shadow-2xl p-6 sm:p-8">
+    <div class="text-center mb-6">
+        <img src="/icons/logo.png" alt="LikeyaProject — юридическая библиотека" width="278" height="236" class="mx-auto w-56 h-auto" style="filter:drop-shadow(0 0 18px rgba(197,160,89,.18))">
+        <p id="subtitle" class="text-xs text-gray-400 mt-2">Добро пожаловать. Войдите в аккаунт или создайте новый, чтобы открыть библиотеку.</p>
+    </div>
+
+    <div class="flex bg-vintage-bg p-1 rounded-lg border border-vintage-border mb-4 text-xs font-semibold">
+        <button type="button" id="tabLogin" class="flex-1 py-2 text-center rounded transition">Вход</button>
+        <button type="button" id="tabRegister" class="flex-1 py-2 text-center rounded transition">Регистрация</button>
+    </div>
+
+    <p id="msg" class="hidden text-xs rounded-lg px-3 py-2 mb-3 bg-red-500/10 text-red-300 border border-red-500/30" role="alert"></p>
+
+    <form id="form" class="space-y-3" novalidate>
+        <div id="nameBox" class="hidden">
+            <label for="fullName" class="block text-[11px] text-gray-400 mb-1">Имя|Фамилия</label>
+            <input id="fullName" maxlength="60" autocomplete="name" placeholder="Александр Ковалев" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-base text-white">
+        </div>
+        <div>
+            <label for="email" class="block text-[11px] text-gray-400 mb-1">Электронная почта</label>
+            <input id="email" type="email" required autocomplete="email" inputmode="email" placeholder="likeyaPROJECT@gmail.com" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-base text-white">
+        </div>
+        <div>
+            <label for="password" class="block text-[11px] text-gray-400 mb-1">Пароль</label>
+            <div class="relative">
+                <input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" class="w-full bg-vintage-bg border border-vintage-border rounded-lg pl-3 pr-11 py-2.5 text-base text-white">
+                <button type="button" id="eye" aria-label="Показать пароль" class="absolute right-0 top-0 h-full px-3 text-gray-500 hover:text-gold"><i class="fa-regular fa-eye"></i></button>
+            </div>
+        </div>
+        <div id="forgotRow" class="text-right -mt-1"><button type="button" id="forgotLink" class="text-[11px] text-gold/80 hover:text-gold underline underline-offset-2">Забыли пароль?</button></div>
+        <div id="roleBox" class="hidden">
+            <label for="role" class="block text-[11px] text-gray-400 mb-1">Роль в системе</label>
+            <select id="role" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-base text-white">
+                <option value="Пользователь">Студент / Пользователь</option>
+                <option value="Юрист">Практикующий юрист</option>
+            </select>
+        </div>
+        <button type="submit" id="submit" class="w-full bg-gold text-vintage-bg font-semibold py-3 rounded-lg text-sm hover:bg-gold-light transition" style="background:#c5a059;color:#0f0e0c">Войти</button>
+    </form>
+
+    <section id="resetBox" class="hidden space-y-3" style="animation:lkUp .3s ease both">
+        <div class="text-center">
+            <h2 class="font-serif text-xl font-bold text-gold">Восстановление пароля</h2>
+            <p id="resetHint" class="text-xs text-gray-400 mt-1"></p>
+        </div>
+        <div id="stepEmail" class="space-y-3">
+            <div>
+                <label for="rEmail" class="block text-[11px] text-gray-400 mb-1">Электронная почта аккаунта</label>
+                <input id="rEmail" type="email" autocomplete="email" inputmode="email" placeholder="name@gmail.com" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-base text-white">
+            </div>
+            <button type="button" id="sendCode" class="w-full font-semibold py-3 rounded-lg text-sm" style="background:#c5a059;color:#0f0e0c">Отправить код на почту</button>
+        </div>
+        <div id="stepCode" class="hidden space-y-3">
+            <div>
+                <label for="rCode" class="block text-[11px] text-gray-400 mb-1">Код из письма (6 цифр)</label>
+                <input id="rCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-3 text-2xl text-center tracking-[.5em] text-white font-mono">
+            </div>
+            <div>
+                <label for="rPass" class="block text-[11px] text-gray-400 mb-1">Новый пароль</label>
+                <input id="rPass" type="password" minlength="6" autocomplete="new-password" placeholder="Не короче 6 символов" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-base text-white">
+            </div>
+            <div>
+                <label for="rPass2" class="block text-[11px] text-gray-400 mb-1">Повторите пароль</label>
+                <input id="rPass2" type="password" minlength="6" autocomplete="new-password" placeholder="Ещё раз" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-base text-white">
+            </div>
+            <button type="button" id="doReset" class="w-full font-semibold py-3 rounded-lg text-sm" style="background:#c5a059;color:#0f0e0c">Сменить пароль</button>
+            <button type="button" id="resend" disabled class="w-full text-xs text-gray-400 py-2 disabled:opacity-60">Отправить код ещё раз</button>
+        </div>
+        <button type="button" id="resetBack" class="w-full text-xs text-gray-400 hover:text-gold py-1"><i class="fa-solid fa-arrow-left mr-1"></i>Назад ко входу</button>
+    </section>
+
+    <div id="social" class="hidden mt-5">
+        <div class="flex items-center gap-3 text-[11px] text-gray-500 mb-3"><span class="flex-1 h-px bg-vintage-border"></span>или<span class="flex-1 h-px bg-vintage-border"></span></div>
+        <div class="grid gap-2">
+            <a id="google" href="/auth/google" class="hidden items-center justify-center gap-3 py-2.5 rounded-lg bg-white text-gray-800 text-sm font-semibold hover:bg-gray-100 transition">
+                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+                Продолжить через Google
+            </a>
+            <a id="vk" href="/auth/vk" class="hidden items-center justify-center gap-3 py-2.5 rounded-lg text-white text-sm font-semibold hover:opacity-90 transition" style="background:#0077FF">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12.8 17.5c-6.1 0-9.6-4.2-9.8-11.2h3.1c.1 5.1 2.4 7.3 4.2 7.7V6.3h2.9v4.4c1.8-.2 3.6-2.2 4.2-4.4h2.9c-.5 2.7-2.5 4.7-3.9 5.5 1.4.7 3.7 2.4 4.5 5.7h-3.2c-.7-2.1-2.4-3.8-4.6-4v4h-.3z"/></svg>
+                Продолжить через VK
+            </a>
+        </div>
+    </div>
+
+    <p class="text-[10px] text-gray-600 text-center mt-5">Без регистрации и входа доступ к материалам закрыт. Заблокированные аккаунты и устройства не могут войти.</p>
+</main>
+<script src="/install.js"></script>
+<script>
+(async () => {
+    const $ = id => document.getElementById(id);
+    let mode = location.hash === '#register' ? 'register' : 'login';
+    const ERR = {
+        denied: 'Вход отменён.', state: 'Время входа истекло. Попробуйте ещё раз.', fail: 'Не удалось войти через внешний сервис. Попробуйте ещё раз или войдите по почте.',
+        off: 'Этот способ входа ещё не настроен администратором.', device: 'Это устройство заблокировано.'
+    };
+    const show = (text, ok) => {
+        const m = $('msg'); m.textContent = text; m.classList.toggle('hidden', !text);
+        m.className = 'text-xs rounded-lg px-3 py-2 mb-3 border ' + (ok ? 'bg-green-500/10 text-green-300 border-green-500/30' : 'bg-red-500/10 text-red-300 border-red-500/30') + (text ? '' : ' hidden');
+    };
+
+    function setMode(m) {
+        mode = m;
+        const on = 'flex-1 py-2 text-center rounded text-gold bg-vintage-card border border-gold/30', off = 'flex-1 py-2 text-center rounded text-gray-400';
+        $('tabLogin').className = m === 'login' ? on : off;
+        $('tabRegister').className = m === 'register' ? on : off;
+        $('nameBox').classList.toggle('hidden', m !== 'register');
+        $('roleBox').classList.toggle('hidden', m !== 'register');
+        $('forgotRow').classList.toggle('hidden', m === 'register');
+        $('password').autocomplete = m === 'register' ? 'new-password' : 'current-password';
+        $('submit').textContent = m === 'register' ? 'Зарегистрироваться' : 'Войти';
+        show('');
+    }
+    $('tabLogin').onclick = () => setMode('login');
+    $('tabRegister').onclick = () => setMode('register');
+    $('eye').onclick = () => { const p = $('password'); p.type = p.type === 'password' ? 'text' : 'password'; };
+    setMode(mode);
+
+    // ---------- восстановление пароля ----------
+    const formEl = $('form'), resetBox = $('resetBox'), tabsEl = $('tabLogin').parentElement;
+    let timer = null;
+    function openReset() {
+        formEl.classList.add('hidden'); tabsEl.classList.add('hidden'); $('social').classList.add('hidden'); resetBox.classList.remove('hidden');
+        $('stepEmail').classList.remove('hidden'); $('stepCode').classList.add('hidden');
+        $('resetHint').textContent = 'Укажите почту — мы пришлём на неё код из 6 цифр.';
+        $('rEmail').value = $('email').value.trim(); show('');
+        $('subtitle').classList.add('hidden');
+    }
+    function closeReset(info) {
+        clearInterval(timer);
+        resetBox.classList.add('hidden'); formEl.classList.remove('hidden'); tabsEl.classList.remove('hidden'); $('subtitle').classList.remove('hidden');
+        fetch('/api/auth/config').then(r => r.json()).then(c => $('social').classList.toggle('hidden', !c.google && !c.vk)).catch(() => {});
+        setMode('login'); if (info) show(info, true);
+    }
+    function cooldown(sec) {
+        const b = $('resend'); clearInterval(timer); let left = sec; b.disabled = true;
+        const tick = () => { if (left <= 0) { clearInterval(timer); b.disabled = false; b.textContent = 'Отправить код ещё раз'; return; } b.textContent = `Отправить код ещё раз (${left} с)`; left--; };
+        tick(); timer = setInterval(tick, 1000);
+    }
+    async function sendCode() {
+        const email = $('rEmail').value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show('Введите настоящий e-mail.');
+        const btns = [$('sendCode'), $('resend')]; btns.forEach(b => b.disabled = true);
+        try {
+            const r = await fetch('/api/auth/forgot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(d.message || 'Ошибка ' + r.status);
+            $('stepEmail').classList.add('hidden'); $('stepCode').classList.remove('hidden');
+            $('resetHint').textContent = `Если аккаунт с почтой ${email} существует, мы отправили на неё код. Проверьте и папку «Спам».`;
+            show(''); cooldown(60); $('rCode').focus();
+        } catch (err) { show(err.message); btns.forEach(b => b.disabled = false); }
+        $('sendCode').disabled = false;
+    }
+    async function doReset() {
+        const code = $('rCode').value.replace(/\D/g, ''), p1 = $('rPass').value, p2 = $('rPass2').value;
+        if (code.length !== 6) return show('Введите код из 6 цифр.');
+        if (p1.length < 6) return show('Пароль — не короче 6 символов.');
+        if (p1 !== p2) return show('Пароли не совпадают.');
+        const b = $('doReset'); b.disabled = true; b.style.opacity = .6;
+        try {
+            const r = await fetch('/api/auth/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('rEmail').value.trim(), code, password: p1 }) });
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(d.message || 'Ошибка ' + r.status);
+            $('password').value = ''; $('email').value = $('rEmail').value.trim();
+            closeReset('Пароль изменён. Войдите с новым паролем.');
+        } catch (err) { show(err.message); }
+        finally { b.disabled = false; b.style.opacity = 1; }
+    }
+    $('forgotLink').onclick = openReset;
+    $('resetBack').onclick = () => closeReset();
+    $('sendCode').onclick = sendCode; $('resend').onclick = sendCode; $('doReset').onclick = doReset;
+    $('rCode').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
+    $('rEmail').addEventListener('keydown', e => { if (e.key === 'Enter') sendCode(); });
+    $('rPass2').addEventListener('keydown', e => { if (e.key === 'Enter') doReset(); });
+
+    // сохранить вход и открыть сайт
+    { const nx = new URLSearchParams(location.search).get('next'); if (/^\/\?post=[a-f0-9]{24}$/i.test(nx || '')) sessionStorage.setItem('lkNext', nx); }
+    const enter = (token, user) => {
+        localStorage.setItem('token', token);
+        localStorage.setItem('user', JSON.stringify(user));
+        const nx = sessionStorage.getItem('lkNext'); sessionStorage.removeItem('lkNext');
+        location.replace(/^\/\?post=[a-f0-9]{24}$/i.test(nx || '') ? nx : '/');
+    };
+
+    $('form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const email = $('email').value.trim(), password = $('password').value;
+        if (!email || !password) return show('Введите e-mail и пароль.');
+        if (mode === 'register' && password.length < 6) return show('Пароль — не короче 6 символов.');
+        const btn = $('submit'); btn.disabled = true; btn.style.opacity = .6;
+        try {
+            await window.deviceReady;                 // идентификатор устройства должен быть готов до отправки
+            const body = mode === 'register' ? { fullName: $('fullName').value, email, password, role: $('role').value } : { email, password };
+            const r = await fetch('/api/auth/' + mode, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const d = await r.json().catch(() => ({}));
+            if (r.status === 403 && d.banned) return;   // экран блокировки уже показан
+            if (!r.ok) throw new Error(d.message || 'Ошибка ' + r.status);
+            enter(d.token, d.user);
+        } catch (err) { show(err.message); }
+        finally { btn.disabled = false; btn.style.opacity = 1; }
+    });
+
+    // вход через Google / VK: сначала фиксируем устройство, потом переходим к сервису
+    for (const id of ['google', 'vk']) $(id).addEventListener('click', async e => { e.preventDefault(); await window.deviceReady; location.href = $(id).getAttribute('href'); });
+
+    fetch('/api/auth/config').then(r => r.json()).then(c => {
+        $('google').classList.toggle('hidden', !c.google); $('google').classList.toggle('flex', !!c.google);
+        $('vk').classList.toggle('hidden', !c.vk); $('vk').classList.toggle('flex', !!c.vk);
+        $('social').classList.toggle('hidden', !c.google && !c.vk);
+    }).catch(() => {});
+
+    const err = new URLSearchParams(location.search).get('err');
+    if (err) show(ERR[err] || ERR.fail);
+
+    // блокировка устройства/аккаунта или уже выполненный вход (в том числе после Google/VK)
+    await window.deviceReady;
+    const t = localStorage.getItem('token');
+    const st = await fetch('/api/auth/device-status', { headers: t ? { Authorization: 'Bearer ' + t } : {} }).then(r => r.json()).catch(() => ({}));
+    if (st.banned) { showBanScreen(st); return; }
+    if (st.authed) {
+        const r = await fetch('/api/auth/bootstrap', { headers: t ? { Authorization: 'Bearer ' + t } : {} });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.token) enter(d.token, d.user);
+    }
+})();
+</script>
+</body>
+</html>
