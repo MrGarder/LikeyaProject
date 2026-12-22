@@ -3,22 +3,47 @@
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 async function post(url, headers, body) {
-  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) });
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15000)
+  });
   if (!r.ok) throw new Error(`${url} → ${r.status} ${(await r.text()).slice(0, 300)}`);
+  return r.text().catch(() => '');
 }
 
 async function sendMail({ to, subject, text, html }) {
-  const name = process.env.MAIL_FROM_NAME || 'LikeyaProject';
+  const name = (process.env.MAIL_FROM_NAME || 'LikeyaProject').trim();
   const from = (process.env.MAIL_FROM_EMAIL || '').trim();
+  const recipient = String(to || '').trim();
   if (!from) throw new Error('Не задан MAIL_FROM_EMAIL');
-  if (process.env.BREVO_API_KEY) {
-    return post('https://api.brevo.com/v3/smtp/email', { 'api-key': process.env.BREVO_API_KEY, accept: 'application/json' },
-      { sender: { name, email: from }, to: [{ email: to }], subject, htmlContent: html, textContent: text });
+  if (!recipient) throw new Error('Не задан получатель письма');
+
+  const brevoKey = (process.env.BREVO_API_KEY || '').trim();
+  if (brevoKey) {
+    console.log('[mail] Sending via Brevo API to:', recipient);
+    const res = await post(
+      'https://api.brevo.com/v3/smtp/email',
+      { 'api-key': brevoKey, accept: 'application/json' },
+      { sender: { name, email: from }, to: [{ email: recipient }], subject, htmlContent: html, textContent: text }
+    );
+    console.log('[mail] Brevo API ok:', res || 'empty');
+    return res;
   }
-  if (process.env.RESEND_API_KEY) {
-    return post('https://api.resend.com/emails', { Authorization: 'Bearer ' + process.env.RESEND_API_KEY },
-      { from: `${name} <${from}>`, to: [to], subject, html, text });
+
+  const resendKey = (process.env.RESEND_API_KEY || '').trim();
+  if (resendKey) {
+    console.log('[mail] Sending via Resend API to:', recipient);
+    const res = await post(
+      'https://api.resend.com/emails',
+      { Authorization: 'Bearer ' + resendKey },
+      { from: `${name} <${from}>`, to: [recipient], subject, html, text }
+    );
+    console.log('[mail] Resend API ok:', res || 'empty');
+    return res;
   }
+
   throw new Error('Почта не настроена: задайте BREVO_API_KEY (или RESEND_API_KEY) и MAIL_FROM_EMAIL');
 }
 
@@ -32,11 +57,9 @@ const resetMail = (code, minutes) => ({
     <div style="font-size:11px;letter-spacing:3px;color:#9ca3af;margin-top:2px">ЮРИДИЧЕСКАЯ БИБЛИОТЕКА</div>
     <p style="font-size:14px;margin:24px 0 12px">Ваш код для восстановления пароля:</p>
     <div style="font-size:36px;font-weight:bold;letter-spacing:10px;color:#e6ca85;background:#0f0e0c;border:1px solid #c5a05955;border-radius:12px;padding:14px 0">${esc(code)}</div>
-    <p style="font-size:12px;color:#9ca3af;margin:20px 0 0">Код действует ${minutes} минут. Никому его не сообщайте.<br>Если вы не запрашивали восстановление — просто проигнорируйте это письмо.</p>
+    <p style="font-size:12px;color:#9ca3af;margin:20px 0 0">Код действует ${esc(minutes)} минут. Никому его не сообщайте.<br>Если вы не запрашивали восстановление — просто проигнорируйте это письмо.</p>
   </div></div>`
 });
-
-module.exports = { sendMail, resetMail };
 
 // Письмо с кодом для смены пароля из настроек аккаунта
 const changeMail = (code, minutes) => {
@@ -44,4 +67,5 @@ const changeMail = (code, minutes) => {
   const fix = s => s.replace('Код восстановления пароля', 'Код для смены пароля').replace(/для восстановления пароля/g, 'для смены пароля').replace(/запрашивали восстановление/g, 'меняли пароль');
   return { subject: fix(m.subject), text: fix(m.text), html: fix(m.html) };
 };
-module.exports.changeMail = changeMail;
+
+module.exports = { sendMail, resetMail, changeMail };
