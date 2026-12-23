@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0f0e0c">
+    <title>Профиль — LikeyaProject</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="/ban.js"></script>
+    <link rel="stylesheet" href="/tailwind.css">
+    <link rel="stylesheet" href="/ui.css">
+    <script src="/ui.js" defer></script>
+    <script src="/report.js" defer></script>
+    <script src="/author.js" defer></script>
+    <script src="/push.js" defer></script>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+
+    <style>
+        .global-main-bg {
+            background: linear-gradient(to bottom, rgba(15, 14, 12, 0.85) 0%, rgba(15, 14, 12, 0.92) 50%, rgba(15, 14, 12, 0.97) 100%),
+                        url('https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=1600&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .gold-text-glow {
+            text-shadow: 0 0 12px rgba(197, 160, 89, 0.4);
+        }
+
+        .card-glass {
+            background: rgba(24, 22, 19, 0.85);
+            backdrop-filter: blur(8px);
+        }
+
+        .btn-gold-glow {
+            transition: all 0.3s ease;
+        }
+        .btn-gold-glow:hover {
+            box-shadow: 0 0 15px rgba(197, 160, 89, 0.4);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="bg-vintage-bg text-gray-300 font-sans antialiased min-h-screen flex flex-col justify-between global-main-bg">
+
+    <div class="max-w-5xl mx-auto w-full p-6 flex-1">
+        <!-- Шапка страницы -->
+        <div class="flex items-center justify-between border-b border-vintage-border pb-4 mb-8">
+            <a href="index.html" class="flex items-center space-x-2 text-gold hover:text-gold-light transition">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span class="text-xs uppercase tracking-wider font-semibold">На главную</span>
+            </a>
+            <div class="flex items-center gap-3"><a href="support.html" class="relative inline-flex items-center gap-1.5 border border-gold/40 text-gold px-3 py-1.5 rounded-full text-[11px] hover:bg-gold/10"><i class="fa-solid fa-headset"></i><span>Поддержка</span><span data-support-badge class="hidden bg-gold text-vintage-bg font-bold text-[10px] px-1.5 rounded-full"></span></a><h1 class="font-cinzel text-xl font-bold text-gold gold-text-glow">Профиль</h1></div>
+        </div>
+
+        <!-- Карточка профиля -->
+        <div class="card-glass border border-vintage-border rounded-xl shadow-xl mb-8 overflow-hidden">
+            <div id="cover" class="relative h-60 sm:h-72 bg-vintage-sidebar bg-cover bg-center flex items-end">
+                <div class="absolute inset-0 bg-gradient-to-t from-vintage-bg/95 via-vintage-bg/25 to-transparent pointer-events-none"></div>
+                <label id="coverBtn" class="hidden absolute right-2 top-2 z-10 bg-black/70 text-gold text-xs px-3 py-2 rounded-lg cursor-pointer"><i class="fa-solid fa-image mr-1"></i>Фон<input type="file" accept="image/*" class="hidden" data-pic="cover"></label>
+                <div class="relative w-full px-4 sm:px-6 pb-4 flex flex-col sm:flex-row items-center sm:items-end gap-3 sm:gap-5 text-center sm:text-left">
+                    <div class="relative w-24 h-24 shrink-0">
+                        <div id="avatar" class="w-24 h-24 rounded-full bg-vintage-card border-2 border-gold flex items-center justify-center text-gold text-3xl font-serif overflow-hidden shadow-xl"></div>
+                        <label id="avatarBtn" class="hidden absolute -right-1 bottom-0 bg-gold text-vintage-bg w-9 h-9 rounded-full items-center justify-center cursor-pointer" aria-label="Изменить аватар"><i class="fa-solid fa-camera"></i><input type="file" accept="image/*" class="hidden" data-pic="avatar"></label>
+                    </div>
+                    <div class="min-w-0" style="text-shadow:0 2px 10px rgba(0,0,0,.85)">
+                        <h2 id="userName" class="font-serif text-2xl sm:text-3xl font-bold text-white break-words">Загрузка...</h2>
+                        <p id="userTag" class="hidden text-sm text-gray-200"></p>
+                        <p id="userRole" class="text-xs text-gold"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-4 sm:px-6 pt-3 pb-5 text-center sm:text-left">
+                <p class="text-[11px] text-gray-400 mt-1"><i class="fa-solid fa-crown text-gold mr-1"></i><span id="rankName" class="text-gray-200 font-semibold"></span> <span id="rankNext" class="text-gray-500"></span></p>
+                <a id="adminLink" href="admin.html" class="hidden inline-block mt-2 border border-gold/40 text-gold px-3 py-1.5 rounded-lg text-xs hover:bg-gold/10"><i class="fa-solid fa-shield-halved mr-1"></i>Панель управления</a>
+                <div class="grid grid-cols-3 gap-2 mt-4 max-w-md text-xs">
+                    <div class="border border-vintage-border rounded-lg p-2"><b id="likes" class="block text-lg text-gold">0</b>Лайки</div>
+                    <button data-list="followers" class="border border-vintage-border rounded-lg p-2 hover:border-gold"><b id="followersN" class="block text-lg text-gold">0</b>Подписчики</button>
+                    <button data-list="following" class="border border-vintage-border rounded-lg p-2 hover:border-gold"><b id="followingN" class="block text-lg text-gold">0</b>Подписки</button>
+                </div>
+                <button id="subBtn" class="hidden mt-4 bg-gold text-vintage-bg font-semibold px-5 py-2 rounded-lg text-xs"></button>
+                <a id="msgBtn" href="#" class="hidden mt-4 ml-2 border border-gold/60 text-gold font-semibold px-5 py-2 rounded-lg text-xs hover:bg-gold/10"><i class="fa-regular fa-paper-plane mr-1"></i>Написать</a>
+                <button id="reportBtn" class="hidden mt-4 ml-2 border border-vintage-border text-gray-400 px-4 py-2 rounded-lg text-xs hover:border-red-500/50 hover:text-red-300" title="Пожаловаться на аккаунт"><i class="fa-regular fa-flag mr-1"></i>Пожаловаться</button>
+                <button id="donateBtn" class="hidden mt-4 ml-2 border border-gold/60 text-gold font-semibold px-5 py-2 rounded-lg text-xs">❤ Поддержать</button>
+                <a id="walletLink" href="wallet.html" class="hidden inline-block mt-2 ml-2 border border-gold/40 text-gold px-3 py-1.5 rounded-lg text-xs hover:bg-gold/10"><i class="fa-solid fa-wallet mr-1"></i>Кошелёк</a>
+                <button id="settingsBtn" class="hidden mt-4 ml-2 border border-gold/40 text-gold px-4 py-2 rounded-lg text-xs hover:bg-gold/10"><i class="fa-solid fa-gear mr-1"></i>Настройки</button>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКИ: Публикации / Донатные / Купленные / Лайки -->
+        <div class="card-glass border border-vintage-border rounded-xl p-4 sm:p-6 shadow-xl mb-8 space-y-4">
+            <div id="tabs" class="flex flex-wrap gap-2 border-b border-vintage-border pb-3 text-xs">
+                <button data-tab="posts" class="px-3 py-2 rounded-lg border"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Публикации <span data-cnt="posts" class="ml-1 font-mono opacity-80">0</span></button>
+                <button data-tab="playlists" class="px-3 py-2 rounded-lg border"><i class="fa-solid fa-layer-group mr-1"></i>Плейлисты <span data-cnt="playlists" class="ml-1 font-mono opacity-80">0</span></button>
+                <button data-tab="donate" class="px-3 py-2 rounded-lg border"><i class="fa-solid fa-hand-holding-heart mr-1"></i>Донатные <span data-cnt="donate" class="ml-1 font-mono opacity-80">0</span></button>
+                <button data-tab="bought" class="hidden px-3 py-2 rounded-lg border"><i class="fa-solid fa-bag-shopping mr-1"></i>Купленные <span data-cnt="bought" class="ml-1 font-mono opacity-80">0</span></button>
+                <button data-tab="liked" class="hidden px-3 py-2 rounded-lg border"><i class="fa-solid fa-heart mr-1"></i>Лайки <span data-cnt="liked" class="ml-1 font-mono opacity-80">0</span></button>
+            </div>
+            <p id="tabNote" class="hidden text-[11px] text-gray-500"></p>
+            <div id="tabBody" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- СТАТИСТИКА (видна только владельцу профиля) -->
+        <div id="ownStats" class="hidden card-glass border border-vintage-border rounded-xl p-4 sm:p-6 shadow-xl mb-8 space-y-5">
+            <h3 class="font-serif text-lg font-bold text-white flex items-center space-x-2 border-b border-vintage-border pb-2">
+                <i class="fa-solid fa-chart-pie text-gold"></i><span>Моя статистика</span>
+            </h3>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                <div class="bg-vintage-bg/60 p-3 rounded-lg border border-vintage-border"><div id="stRead" class="text-gold font-serif text-xl font-bold">0</div><div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">Всего за чтением</div></div>
+                <div class="bg-vintage-bg/60 p-3 rounded-lg border border-vintage-border"><div id="stWeek" class="text-gold font-serif text-xl font-bold">0</div><div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">За 7 дней</div></div>
+                <div class="bg-vintage-bg/60 p-3 rounded-lg border border-vintage-border"><div id="stToday" class="text-gold font-serif text-xl font-bold">0</div><div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">Сегодня</div></div>
+                <div class="bg-vintage-bg/60 p-3 rounded-lg border border-vintage-border"><div id="stAvg" class="text-gold font-serif text-xl font-bold">0</div><div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">В среднем за день</div></div>
+                <div class="bg-vintage-bg/60 p-3 rounded-lg border border-vintage-border"><div id="stOpened" class="text-gold font-serif text-xl font-bold">0</div><div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">Материалов открыто</div></div>
+                <div class="bg-vintage-bg/60 p-3 rounded-lg border border-vintage-border"><div id="stDays" class="text-gold font-serif text-xl font-bold">0</div><div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">Дней с чтением</div></div>
+                <div class="bg-vintage-bg/60 p-3 rounded-lg border border-vintage-border"><div class="text-gold font-serif text-xl font-bold"><i class="fa-solid fa-fire text-base mr-1"></i><span id="stStreak">0</span></div><div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">Серия дней (лучшая <span id="stBest">0</span>)</div></div>
+                <div class="bg-vintage-bg/60 p-3 rounded-lg border border-vintage-border"><div id="stComments" class="text-gold font-serif text-xl font-bold">0</div><div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">Комментариев</div></div>
+            </div>
+
+            <div>
+                <div class="text-[11px] text-gray-400 mb-2">Время за чтением по дням</div>
+                <div id="weekChart" class="flex items-end justify-between gap-2 h-28"></div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                <div class="bg-vintage-bg/60 p-3 rounded-lg border border-vintage-border min-w-0"><div class="text-[10px] text-gray-400 uppercase tracking-wider">Любимая тема</div><div id="stCat" class="text-gray-100 mt-1 break-words">—</div></div>
+                <div class="bg-vintage-bg/60 p-3 rounded-lg border border-vintage-border min-w-0"><div class="text-[10px] text-gray-400 uppercase tracking-wider">Дольше всего читали</div><div id="stTop" class="text-gray-100 mt-1 break-words">—</div></div>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <div class="flex justify-between mb-1"><span class="text-gray-300">Правильные ответы в тестах</span><span id="stOk" class="text-gold font-bold font-mono">0%</span></div>
+                    <div class="w-full bg-vintage-bg h-2 rounded-full overflow-hidden border border-vintage-border"><div id="stOkBar" class="bg-gold h-full rounded-full" style="width: 0%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between mb-1"><span class="text-gray-300">Ошибочные / Спорные решения</span><span id="stBad" class="text-red-400 font-bold font-mono">0%</span></div>
+                    <div class="w-full bg-vintage-bg h-2 rounded-full overflow-hidden border border-vintage-border"><div id="stBadBar" class="bg-red-500 h-full rounded-full" style="width: 0%"></div></div>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="bg-vintage-bg/60 p-3 rounded-lg border border-vintage-border"><div id="stFav" class="text-gold font-serif text-xl font-bold">0</div><div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">В избранном</div></div>
+                <div class="bg-vintage-bg/60 p-3 rounded-lg border border-vintage-border"><div id="stTotal" class="text-gold font-serif text-xl font-bold">0</div><div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">Тестов пройдено</div></div>
+            </div>
+        </div>
+
+        <!-- НАГРАДЫ И ЗВАНИЯ (видны всем; награды за покупки и донаты скрыты от других) -->
+        <div class="card-glass border border-vintage-border rounded-xl p-4 sm:p-6 shadow-xl mb-8 space-y-4">
+            <h3 class="font-serif text-lg font-bold text-white flex items-center justify-between gap-2 border-b border-vintage-border pb-2">
+                <span class="flex items-center space-x-2"><i class="fa-solid fa-trophy text-gold"></i><span>Награды и звания</span></span>
+                <span id="awardsCount" class="text-xs font-mono bg-gold/20 text-gold px-2.5 py-0.5 rounded-full">0</span>
+            </h3>
+            <div id="awards" class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center"></div>
+        </div>
+    </div>
+
+    <!-- БОКОВАЯ ПАНЕЛЬ НАСТРОЕК -->
+    <div id="settingsOv" class="hidden fixed inset-0 z-40 bg-black/70"></div>
+    <aside id="settings" aria-label="Настройки" class="fixed top-0 right-0 bottom-0 z-50 w-full sm:w-96 max-w-full bg-vintage-card border-l border-vintage-border shadow-2xl flex flex-col translate-x-full transition-transform duration-300" style="padding-top:env(safe-area-inset-top)">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-vintage-border">
+            <h3 class="font-serif text-xl font-bold text-gold"><i class="fa-solid fa-gear mr-2"></i>Настройки</h3>
+            <button id="settingsClose" class="text-gray-400 hover:text-gold p-2" aria-label="Закрыть"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-5 space-y-6 text-sm">
+            <section>
+                <h4 class="font-semibold text-white mb-1"><i class="fa-solid fa-id-card text-gold mr-2"></i>Имя и username</h4>
+                <p class="text-[11px] text-gray-500 mb-3">Имя и username можно менять не чаще одного раза в 7 дней, поэтому проверьте написание перед сохранением.</p>
+                <label class="block text-xs text-gray-400 mb-1" for="accName">Имя</label>
+                <div class="flex gap-2"><input id="accName" maxlength="40" autocomplete="name" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-white text-base focus:outline-none focus:border-gold/60"><button id="accNameSave" class="shrink-0 px-4 rounded-lg bg-gold text-vintage-bg font-semibold text-xs disabled:opacity-40">Сохранить</button></div>
+                <p id="accNameNote" class="text-[11px] text-gray-500 mt-1 min-h-[1rem]"></p>
+                <label class="block text-xs text-gray-400 mb-1 mt-3" for="accUser">Username</label>
+                <div class="flex gap-2"><div class="relative flex-1 min-w-0"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">@</span><input id="accUser" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="например, madina_reads" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-white text-base focus:outline-none focus:border-gold/60 pl-7"></div><button id="accUserSave" class="shrink-0 px-4 rounded-lg bg-gold text-vintage-bg font-semibold text-xs disabled:opacity-40">Сохранить</button></div>
+                <p id="accUserNote" class="text-[11px] text-gray-500 mt-1 min-h-[1rem]">3–20 символов: латинские буквы, цифры и «_». По username вас можно найти в чатах.</p>
+            </section>
+            <section>
+                <h4 class="font-semibold text-white mb-1"><i class="fa-solid fa-key text-gold mr-2"></i>Смена пароля</h4>
+                <p class="text-[11px] text-gray-500 mb-3">Выберите удобный способ. После смены пароля выход произойдёт на всех остальных устройствах.</p>
+                <div class="grid grid-cols-2 gap-2 mb-3 text-xs">
+                    <button data-pwtab="old" class="py-2.5 rounded-lg border border-gold bg-gold/10 text-gold font-semibold">По старому паролю</button>
+                    <button data-pwtab="code" class="py-2.5 rounded-lg border border-vintage-border text-gray-400 font-semibold">По коду из письма</button>
+                </div>
+                <div id="pwOld" class="space-y-2">
+                    <input id="pwOldCur" type="password" autocomplete="current-password" placeholder="Старый пароль" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-white text-base focus:outline-none focus:border-gold/60">
+                    <input id="pwOldNew" type="password" autocomplete="new-password" placeholder="Новый пароль (не короче 6 символов)" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-white text-base focus:outline-none focus:border-gold/60">
+                    <button id="pwOldSave" class="w-full py-2.5 rounded-lg bg-gold text-vintage-bg font-semibold text-sm">Сменить пароль</button>
+                </div>
+                <div id="pwCode" class="hidden space-y-2">
+                    <p id="pwCodeHint" class="text-[11px] text-gray-400">Мы отправим 6-значный код на вашу почту.</p>
+                    <button id="pwSend" class="w-full py-2.5 rounded-lg border border-gold/50 text-gold font-semibold text-sm">Отправить код на почту</button>
+                    <div id="pwStep2" class="hidden space-y-2">
+                        <input id="pwCodeVal" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Код из письма" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-white text-base focus:outline-none focus:border-gold/60 tracking-[.4em] text-center">
+                        <input id="pwCodeNew" type="password" autocomplete="new-password" placeholder="Новый пароль (не короче 6 символов)" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-white text-base focus:outline-none focus:border-gold/60">
+                        <button id="pwConfirm" class="w-full py-2.5 rounded-lg bg-gold text-vintage-bg font-semibold text-sm">Подтвердить и сменить</button>
+                    </div>
+                </div>
+                <p id="pwMsg" class="hidden text-xs rounded-lg px-3 py-2 mt-3"></p>
+            </section>
+            <section>
+                <h4 class="font-semibold text-white mb-1"><i class="fa-solid fa-eye text-gold mr-2"></i>Приватность</h4>
+                <p class="text-[11px] text-gray-500 mb-3">По умолчанию «Купленные» и «Лайки» видите только вы. Здесь можно открыть их другим людям. «Донатные» (ваши публикации со сбором поддержки) видны всем всегда.</p>
+                <label class="flex items-center justify-between gap-3 py-2 border-b border-vintage-border cursor-pointer"><span>Показывать «Купленные»</span><input id="privBuys" type="checkbox" class="w-5 h-5 accent-gold"></label>
+                <label class="flex items-center justify-between gap-3 py-2 cursor-pointer"><span>Показывать «Лайки»</span><input id="privLikes" type="checkbox" class="w-5 h-5 accent-gold"></label>
+            </section>
+            <section>
+                <div class="flex items-center justify-between mb-1">
+                    <h4 class="font-semibold text-white"><i class="fa-solid fa-laptop-mobile text-gold mr-2"></i>Устройства</h4>
+                    <span id="devCount" class="text-xs font-mono bg-gold/20 text-gold px-2.5 py-0.5 rounded-full">0</span>
+                </div>
+                <p class="text-[11px] text-gray-500 mb-3">Здесь все устройства, на которых выполнен вход в ваш аккаунт. Если видите незнакомое — выйдите с него и смените пароль.</p>
+                <div id="devList" class="space-y-2"></div>
+                <button id="kickOthers" class="hidden w-full mt-3 py-2.5 rounded-lg border border-red-500/40 text-red-300 text-xs font-semibold hover:bg-red-500/10">Выйти на всех остальных устройствах</button>
+            </section>
+            <section>
+                <h4 class="font-semibold text-white mb-3"><i class="fa-solid fa-user-lock text-gold mr-2"></i>Аккаунт</h4>
+                <button id="logoutBtn" class="w-full py-3 rounded-lg border border-red-500/40 text-red-300 text-sm font-semibold hover:bg-red-500/10"><i class="fa-solid fa-right-from-bracket mr-2"></i>Выйти из аккаунта</button>
+            </section>
+        </div>
+    </aside>
+
+    <div id="listModal" class="hidden fixed inset-0 z-40 bg-black/85 items-center justify-center p-4">
+        <div class="bg-vintage-card border border-vintage-border rounded-xl w-full max-w-sm max-h-[80vh] flex flex-col p-4">
+            <div class="flex justify-between items-center mb-3"><h3 id="listTitle" class="font-serif text-xl text-gold"></h3><button id="listClose" class="text-gray-400 p-2" aria-label="Закрыть"><i class="fa-solid fa-xmark"></i></button></div>
+            <div id="list" class="overflow-y-auto space-y-2 text-sm"></div>
+        </div>
+    </div>
+
+    <script>
+    (async () => {
+        const $ = id => document.getElementById(id);
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+        const me = JSON.parse(localStorage.getItem('user') || 'null');
+        const id = new URLSearchParams(location.search).get('id') || me?.id || me?._id;
+        if (!id) return location.replace('index.html');
+        const call = async (url, method = 'GET', body) => {
+            const headers = { 'Content-Type': 'application/json' };
+            const token = localStorage.getItem('token');
+            if (token) headers.Authorization = 'Bearer ' + token;
+            const r = await fetch('/api/' + url, { method, headers, body: body && JSON.stringify(body) });
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(d.message || 'Ошибка ' + r.status);
+            return d;
+        };
+        const fail = e => alert(e.message);
+        const face = p => p.avatar ? `<img src="${esc(p.avatar)}" alt="" class="w-full h-full object-cover">` : esc((p.name || 'П')[0].toUpperCase());
+        let u;
+
+        async function load() {
+            u = await call('social/user/' + encodeURIComponent(id));
+            try { u.playlists = await call('playlists/user/' + encodeURIComponent(u.id)); } catch { u.playlists = []; }
+            document.title = u.name + ' — LikeyaProject';
+            $('userName').textContent = u.name;
+            $('userTag').textContent = u.username ? '@' + u.username : ''; $('userTag').classList.toggle('hidden', !u.username);
+            $('msgBtn').href = 'chats.html?user=' + encodeURIComponent(u.id); $('msgBtn').classList.toggle('hidden', u.mine);
+            $('reportBtn').classList.toggle('hidden', u.mine); $('reportBtn').onclick = () => openReport({ type: 'user', id: u.id, title: u.name });
+            $('userRole').textContent = u.role + (u.banned ? ' • заблокирован' : '');
+            $('adminLink').classList.toggle('hidden', !(u.mine && ['Администратор', 'Модератор'].includes(u.role)));
+            $('likes').textContent = u.likes;
+            $('followersN').textContent = u.followers.length;
+            $('followingN').textContent = u.following.length;
+            $('avatar').innerHTML = face(u);
+            if (u.cover) $('cover').style.backgroundImage = `url("${u.cover}")`;
+            $('coverBtn').classList.toggle('hidden', !u.mine);
+            $('avatarBtn').classList.toggle('hidden', !u.mine);
+            $('avatarBtn').classList.toggle('flex', u.mine);
+            $('settingsBtn').classList.toggle('hidden', !u.mine);
+            $('subBtn').classList.toggle('hidden', u.mine);
+            $('donateBtn').classList.toggle('hidden', u.mine);
+            $('donateBtn').onclick = () => openDonate({ userId: u.id, name: u.name });
+            $('walletLink').classList.toggle('hidden', !u.mine);
+            $('subBtn').textContent = u.subscribed ? 'Отписаться' : 'Подписаться';
+            $('ownStats').classList.toggle('hidden', !u.mine);
+            $('rankName').textContent = u.rank || '';
+            $('rankNext').textContent = u.nextRank ? `· до «${u.nextRank.name}» ещё ${Math.max(0, u.nextRank.at - u.points)} ур. наград` : '· высшее звание';
+            if (u.privacy) { $('privBuys').checked = !!u.privacy.showPurchases; $('privLikes').checked = !!u.privacy.showLikes; }
+            if (u.mine) {
+                const st = u.stats || {}, t = st.total || 0;
+                const ok = t ? Math.round((st.correct || 0) / t * 100) : 0;
+                $('stOk').textContent = ok + '%'; $('stOkBar').style.width = ok + '%';
+                $('stBad').textContent = (t ? 100 - ok : 0) + '%'; $('stBadBar').style.width = (t ? 100 - ok : 0) + '%';
+                $('stTotal').textContent = t; $('stFav').textContent = u.favoritesCount || 0;
+                $('stRead').textContent = dur(st.readSeconds); $('stWeek').textContent = dur(st.weekSeconds); $('stToday').textContent = dur(st.todaySeconds); $('stAvg').textContent = dur(st.avgPerDay);
+                $('stOpened').textContent = st.opened || 0; $('stDays').textContent = st.activeDays || 0;
+                $('stStreak').textContent = st.streak || 0; $('stBest').textContent = st.bestStreak || 0; $('stComments').textContent = st.comments || 0;
+                $('stCat').textContent = st.topCategory || 'Пока нет данных';
+                $('stTop').innerHTML = st.topMaterial ? `<a href="/?post=${esc(st.topMaterial.id)}" class="text-gold underline">${esc(st.topMaterial.title)}</a> · ${dur(st.topMaterial.seconds)}` : 'Пока нет данных';
+                const week = st.week || [], max = Math.max(60, ...week.map(d => d.seconds));
+                $('weekChart').innerHTML = week.map(d => `<div class="flex-1 flex flex-col items-center justify-end h-full min-w-0"><span class="text-[9px] text-gray-500 mb-1">${d.seconds ? dur(d.seconds) : ''}</span><div class="w-full rounded-t ${d.seconds ? 'bg-gold' : 'bg-vintage-border'}" style="height:${Math.max(4, Math.round(d.seconds / max * 70))}px"></div><span class="text-[10px] text-gray-400 mt-1">${new Date(d.day + 'T12:00:00').toLocaleDateString('ru-RU', { weekday: 'short' })}</span></div>`).join('');
+            }
+            renderAwards();
+            renderTabs();
+        }
+
+        // 3725 секунд -> «1 ч 2 мин»
+        function dur(sec) {
+            sec = Math.round(sec || 0);
+            if (sec < 60) return sec + ' сек';
+            const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
+            return h ? `${h} ч ${m} мин` : `${m} мин`;
+        }
+
+        // ---------- награды ----------
+        const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+        function renderAwards() {
+            const list = u.awards || [];
+            $('awardsCount').textContent = list.filter(a => a.level > 0).length + ' / ' + list.length;
+            $('awards').innerHTML = list.map(a => {
+                const got = a.level > 0, pct = a.next ? Math.min(100, Math.round((a.value - a.prev) / (a.next - a.prev) * 100)) : 100;
+                return `<div class="bg-vintage-bg/60 p-3 rounded-lg border ${got ? 'border-gold/40 hover:border-gold' : 'border-vintage-border opacity-60'} flex flex-col items-center transition" title="${esc(a.desc)}">
+                    <div class="w-11 h-11 rounded-full flex items-center justify-center mb-2 ${got ? 'bg-gold/20 text-gold' : 'bg-gray-800 text-gray-500'}"><i class="fa-solid ${got ? esc(a.icon) : 'fa-lock'}"></i></div>
+                    <span class="text-[11px] font-semibold ${got ? 'text-gray-200' : 'text-gray-400'}">${esc(a.name)}</span>
+                    <span class="text-[9px] ${got ? 'text-gold/70' : 'text-gray-500'} mt-0.5">${got ? 'Уровень ' + ROMAN[a.level - 1] + (a.level >= a.max ? ' · максимум' : '') : 'Не получено'}</span>
+                    <span class="text-[9px] text-gray-500 mt-1 leading-tight">${esc(a.desc)}</span>
+                    <div class="w-full bg-vintage-bg h-1.5 rounded-full overflow-hidden border border-vintage-border mt-2"><div class="bg-gold h-full" style="width:${pct}%"></div></div>
+                    <span class="text-[9px] text-gray-500 mt-1">${a.value}${a.next ? ' / ' + a.next : ''}</span>
+                </div>`;
+            }).join('');
+        }
+
+        // ---------- вкладки ----------
+        let tab = 'posts';
+        const thumb = p => esc(p.img || 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=600');
+        const card = (p, extra = '') => `<div class="border border-vintage-border rounded-lg overflow-hidden bg-vintage-bg/80">
+            <a href="/?post=${esc(p.id)}"><img src="${thumb(p)}" alt="" loading="lazy" class="w-full h-32 object-cover"><p class="p-3 text-sm text-white break-words">${esc(p.title)}</p></a>${extra}</div>`;
+        function renderTabs() {
+            const has = { posts: true, playlists: true, donate: true, bought: u.purchased != null, liked: u.liked != null };
+            if (!has[tab]) tab = 'posts';
+            const n = { posts: u.posts.length, playlists: (u.playlists || []).length, donate: u.donatePosts.length, bought: (u.purchased || []).length, liked: (u.liked || []).length };
+            document.querySelectorAll('[data-tab]').forEach(b => {
+                const k = b.dataset.tab, on = k === tab;
+                b.classList.toggle('hidden', !has[k]);
+                b.className = 'px-3 py-2 rounded-lg border ' + (on ? 'bg-gold/15 border-gold text-gold' : 'border-vintage-border text-gray-400 hover:border-gold/50') + (has[k] ? '' : ' hidden');
+            });
+            document.querySelectorAll('[data-cnt]').forEach(c => c.textContent = n[c.dataset.cnt]);
+            const notes = {
+                posts: '', donate: u.mine ? 'Ваши публикации со сбором поддержки. Эту вкладку видят все.' : '',
+                bought: u.mine ? (u.privacy.showPurchases ? 'Сейчас эту вкладку видят все. Изменить можно в настройках.' : 'Эту вкладку видите только вы. Открыть другим можно в настройках.') : '',
+                liked: u.mine ? (u.privacy.showLikes ? 'Сейчас эту вкладку видят все. Изменить можно в настройках.' : 'Эту вкладку видите только вы. Открыть другим можно в настройках.') : ''
+            };
+            $('tabNote').textContent = notes[tab]; $('tabNote').classList.toggle('hidden', !notes[tab]);
+            const body = $('tabBody'), empty = t => `<p class="text-gray-500 text-xs col-span-full">${t}</p>`;
+            if (tab === 'posts') body.innerHTML = u.posts.map(p => card(p, u.mine ? `<div class="flex items-center gap-4 m-3 mt-0 text-xs"><a href="/?edit=${esc(p.id)}" class="text-gold hover:underline"><i class="fa-solid fa-pen mr-1"></i>Изменить</a><button data-remove="${esc(p.id)}" class="text-red-400">Удалить</button></div>` : '')).join('') || empty('Публикаций пока нет.');
+            else if (tab === 'playlists') body.innerHTML = (u.mine ? '<div class="col-span-full"><button data-pl-new class="border border-gold/50 text-gold px-4 py-2 rounded-lg text-xs hover:bg-gold/10"><i class="fa-solid fa-plus mr-1"></i>Создать плейлист</button></div>' : '') + ((u.playlists || []).map(p => lkPlaylistCard(p, { mine: u.mine, wide: true })).join('') || empty(u.mine ? 'Соберите несколько своих публикаций на одну тему в плейлист: нажмите «Создать плейлист».' : 'Плейлистов пока нет.'));
+            else if (tab === 'donate') body.innerHTML = u.donatePosts.map(p => {
+                const pct = p.goal ? Math.min(100, Math.round(p.total / p.goal * 100)) : 0;
+                return card(p, `<div class="px-3 pb-3 text-[11px] text-gray-400"><div class="flex justify-between"><span>Собрано ${p.total.toLocaleString('ru-RU')} LK${p.goal ? ' из ' + p.goal.toLocaleString('ru-RU') : ''}</span><span>${p.count} ❤</span></div>${p.goal ? `<div class="w-full bg-vintage-bg h-1.5 rounded-full overflow-hidden border border-vintage-border mt-1"><div class="bg-gold h-full" style="width:${pct}%"></div></div>` : ''}</div>`);
+            }).join('') || empty(u.mine ? 'Включите донаты у своей публикации, и она появится здесь.' : 'Публикаций со сбором поддержки нет.');
+            else if (tab === 'bought') body.innerHTML = (u.purchased || []).map(p => card(p)).join('') || empty('Покупок пока нет.');
+            else body.innerHTML = (u.liked || []).map(p => card(p)).join('') || empty('Пока пусто.');
+        }
+        window.lkPlaylistsChanged = async () => { try { u.playlists = await call('playlists/user/' + encodeURIComponent(u.id)); } catch { /* нет сети */ } renderTabs(); };
+        document.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && u) { tab = b.dataset.tab; renderTabs(); } });
+
+        // картинка уменьшается перед отправкой
+        async function shrink(file, max) {
+            const img = await createImageBitmap(file);
+            const k = Math.min(1, max / Math.max(img.width, img.height));
+            const c = Object.assign(document.createElement('canvas'), { width: img.width * k, height: img.height * k });
+            const x = c.getContext('2d');
+            x.fillStyle = '#0f0e0c'; x.fillRect(0, 0, c.width, c.height);
+            x.drawImage(img, 0, 0, c.width, c.height);
+            return c.toDataURL('image/jpeg', 0.82);
+        }
+
+        const showList = on => { $('listModal').classList.toggle('hidden', !on); $('listModal').classList.toggle('flex', on); };
+
+        document.addEventListener('change', async e => {
+            const kind = e.target.dataset.pic, file = e.target.files?.[0];
+            if (!kind || !file) return;
+            try {
+                await call('social/profile', 'PUT', { [kind]: await shrink(file, kind === 'avatar' ? 256 : 1400) });
+                await load();
+            } catch (err) { fail(err); }
+            e.target.value = '';
+        });
+
+        document.addEventListener('click', async e => {
+            if (e.target === $('listModal') || e.target.closest('#listClose')) return showList(false);
+            const t = e.target.closest('[data-list],[data-remove],#subBtn,#logoutBtn');
+            if (!t || !u) return;
+            try {
+                if (t.dataset.list) {
+                    const list = u[t.dataset.list];
+                    $('listTitle').textContent = t.dataset.list === 'followers' ? 'Подписчики' : 'Подписки';
+                    $('list').innerHTML = list.map(p => `<a href="profile.html?id=${p.id}" class="flex items-center gap-3 p-2 border border-vintage-border rounded-lg"><span class="w-10 h-10 shrink-0 rounded-full border border-gold text-gold flex items-center justify-center overflow-hidden">${face(p)}</span><span class="break-words min-w-0">${esc(p.name)}</span></a>`).join('') || '<p class="text-gray-500">Пока никого нет.</p>';
+                    showList(true);
+                } else if (t.id === 'subBtn') {
+                    if (!me) return location.href = 'index.html';
+                    await call('social/subscribe/' + u.id, 'POST'); await load();
+                } else if (t.id === 'logoutBtn') {
+                    await call('auth/logout', 'POST').catch(() => {}); localStorage.removeItem('token'); localStorage.removeItem('user'); location.replace('/login.html');
+                } else if (confirm('Вы действительно хотите удалить этот материал?')) {
+                    await call('presentations/' + t.dataset.remove, 'DELETE'); await load();
+                }
+            } catch (err) { fail(err); }
+        });
+
+        // ---------- боковая панель: устройства ----------
+        const drawer = $('settings'), ov = $('settingsOv');
+        const ICON = { 'Телефон': 'fa-mobile-screen', 'Планшет': 'fa-tablet-screen-button', 'Компьютер': 'fa-desktop' };
+        const when = d => (Date.now() - new Date(d) < 5 * 60e3) ? 'сейчас онлайн' : new Date(d).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        const toggleDrawer = on => { drawer.classList.toggle('translate-x-full', !on); ov.classList.toggle('hidden', !on); document.body.style.overflow = on ? 'hidden' : ''; if (on) { loadDevices(); loadAccount(); } };
+        const toLogin = () => { localStorage.removeItem('token'); localStorage.removeItem('user'); location.replace('/login.html'); };
+
+        async function loadDevices() {
+            $('devList').innerHTML = '<p class="text-xs text-gray-500">Загрузка…</p>';
+            try {
+                const d = await call('auth/sessions');
+                $('devCount').textContent = d.sessions.length;
+                $('kickOthers').classList.toggle('hidden', d.sessions.length < 2);
+                $('devList').innerHTML = d.sessions.map(s => `<div class="border ${s.current ? 'border-gold/60' : 'border-vintage-border'} rounded-xl p-3 bg-vintage-bg/60">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 shrink-0 rounded-full bg-gold/15 text-gold flex items-center justify-center"><i class="fa-solid ${ICON[s.kind] || 'fa-desktop'}"></i></div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-gray-100 font-semibold text-sm break-words">${esc(s.device)}${s.current ? ' <span class="ml-1 text-[10px] font-semibold text-vintage-bg bg-gold rounded px-1.5 py-0.5 align-middle">Это устройство</span>' : ''}</div>
+                            <div class="text-[11px] text-gray-400 mt-0.5">Активность: ${esc(when(s.lastSeen))}</div>
+                            <div class="text-[11px] text-gray-500 break-words">${s.ip ? 'IP ' + esc(s.ip) + ' · ' : ''}вход: ${esc(s.method || '—')}</div>
+                        </div>
+                    </div>
+                    <button data-kick="${esc(s.id)}" data-cur="${s.current ? 1 : 0}" class="mt-3 w-full py-2 rounded-lg border border-red-500/30 text-red-300 text-xs hover:bg-red-500/10">${s.current ? 'Выйти из аккаунта' : 'Выйти с этого устройства'}</button>
+                </div>`).join('') || '<p class="text-xs text-gray-500">Нет данных.</p>';
+            } catch (e) { $('devList').innerHTML = `<p class="text-xs text-red-300">${esc(e.message)}</p>`; }
+        }
+
+        document.addEventListener('click', async e => {
+            if (e.target.closest('#settingsBtn')) return toggleDrawer(true);
+            if (e.target === ov || e.target.closest('#settingsClose')) return toggleDrawer(false);
+            const k = e.target.closest('[data-kick]');
+            try {
+                if (k) {
+                    if (!confirm(k.dataset.cur === '1' ? 'Выйти из аккаунта на этом устройстве?' : 'Выйти из аккаунта на выбранном устройстве?')) return;
+                    const r = await call('auth/sessions/' + k.dataset.kick, 'DELETE');
+                    if (r.current) toLogin(); else loadDevices();
+                } else if (e.target.closest('#kickOthers')) {
+                    if (!confirm('Выйти на всех остальных устройствах?')) return;
+                    await call('auth/sessions/logout-others', 'POST'); loadDevices();
+                }
+            } catch (err) { fail(err); }
+        });
+
+        // ---------- имя, username и пароль ----------
+        const fmtNext = d => new Date(d).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        let acc = null;
+        const note = (id, text, cls = 'text-gray-500') => { const n = $(id); n.textContent = text; n.className = 'text-[11px] mt-1 min-h-[1rem] ' + cls; };
+        async function loadAccount() {
+            try {
+                acc = await call('account/me');
+                $('accName').value = acc.name; $('accUser').value = acc.username;
+                const nl = acc.nameNextAt && new Date(acc.nameNextAt) > new Date(), ul = acc.username && acc.usernameNextAt && new Date(acc.usernameNextAt) > new Date();
+                $('accName').disabled = $('accNameSave').disabled = !!nl;
+                $('accUser').disabled = $('accUserSave').disabled = !!ul;
+                note('accNameNote', nl ? 'Имя уже меняли недавно. Следующая смена будет доступна ' + fmtNext(acc.nameNextAt) + '.' : '', nl ? 'text-yellow-300' : 'text-gray-500');
+                note('accUserNote', ul ? 'Username уже меняли недавно. Следующая смена будет доступна ' + fmtNext(acc.usernameNextAt) + '.' : '3–20 символов: латинские буквы, цифры и «_». По username вас можно найти в чатах.', ul ? 'text-yellow-300' : 'text-gray-500');
+                $('pwCodeHint').textContent = acc.hasEmail ? 'Мы отправим 6-значный код на почту ' + acc.email + '. Код действует 10 минут.' : 'К этому аккаунту не привязана почта, смените пароль по старому паролю.';
+                $('pwSend').disabled = !acc.hasEmail;
+            } catch (e) { note('accNameNote', e.message, 'text-red-300'); }
+        }
+        const pwFlash = (text, ok) => { const m = $('pwMsg'); m.textContent = text; m.className = 'text-xs rounded-lg px-3 py-2 mt-3 ' + (ok ? 'bg-green-500/10 text-green-300' : 'bg-red-500/10 text-red-300'); };
+        const saveLocalName = name => { try { const x = JSON.parse(localStorage.getItem('user') || '{}'); x.fullName = name; localStorage.setItem('user', JSON.stringify(x)); } catch { /* нет */ } };
+        document.addEventListener('click', async e => {
+            const t = e.target.closest('#accNameSave,#accUserSave,[data-pwtab],#pwOldSave,#pwSend,#pwConfirm');
+            if (!t) return;
+            try {
+                if (t.id === 'accNameSave') {
+                    const v = $('accName').value.trim();
+                    if (!confirm('Имя можно менять не чаще раза в 7 дней. После сохранения следующая смена будет доступна только через 7 дней.\n\nСохранить имя «' + v + '»?')) return;
+                    const r = await call('account/name', 'PUT', { name: v });
+                    saveLocalName(r.fullName); await load(); await loadAccount(); note('accNameNote', 'Имя изменено.', 'text-green-300');
+                } else if (t.id === 'accUserSave') {
+                    const v = $('accUser').value.trim().replace(/^@/, '');
+                    if (acc && acc.username && !confirm('Username можно менять не чаще раза в 7 дней. После сохранения следующая смена будет доступна только через 7 дней.\n\nСохранить @' + v + '?')) return;
+                    await call('account/username', 'PUT', { username: v }); await load(); await loadAccount(); note('accUserNote', 'Username сохранён.', 'text-green-300');
+                } else if (t.dataset.pwtab) {
+                    document.querySelectorAll('[data-pwtab]').forEach(b => b.className = 'py-2.5 rounded-lg border font-semibold ' + (b === t ? 'border-gold bg-gold/10 text-gold' : 'border-vintage-border text-gray-400'));
+                    $('pwOld').classList.toggle('hidden', t.dataset.pwtab !== 'old'); $('pwCode').classList.toggle('hidden', t.dataset.pwtab !== 'code'); $('pwMsg').classList.add('hidden');
+                } else if (t.id === 'pwOldSave') {
+                    await call('account/password/old', 'POST', { oldPassword: $('pwOldCur').value, newPassword: $('pwOldNew').value });
+                    $('pwOldCur').value = $('pwOldNew').value = ''; pwFlash('Пароль изменён. На остальных устройствах выполнен выход.', true);
+                } else if (t.id === 'pwSend') {
+                    t.disabled = true;
+                    try { const r = await call('account/password/code', 'POST'); $('pwStep2').classList.remove('hidden'); pwFlash('Код отправлен на ' + r.sentTo + '. Проверьте почту, а если письма нет, загляните в «Спам».', true); }
+                    finally { setTimeout(() => { t.disabled = !(acc && acc.hasEmail); }, 60000); }
+                } else if (t.id === 'pwConfirm') {
+                    await call('account/password/confirm', 'POST', { code: $('pwCodeVal').value, newPassword: $('pwCodeNew').value });
+                    $('pwCodeVal').value = $('pwCodeNew').value = ''; $('pwStep2').classList.add('hidden'); pwFlash('Пароль изменён. На остальных устройствах выполнен выход.', true);
+                }
+            } catch (err) {
+                if (t.id === 'accNameSave') note('accNameNote', err.message, 'text-red-300');
+                else if (t.id === 'accUserSave') note('accUserNote', err.message, 'text-red-300');
+                else pwFlash(err.message, false);
+            }
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleDrawer(false); });
+
+        // приватность: «Купленные» и «Лайки»
+        document.addEventListener('change', async e => {
+            const map = { privBuys: 'showPurchases', privLikes: 'showLikes' };
+            if (!map[e.target.id]) return;
+            try { await call('social/settings', 'PUT', { [map[e.target.id]]: e.target.checked }); await load(); }
+            catch (err) { e.target.checked = !e.target.checked; fail(err); }
+        });
+
+        load().then(() => { if (location.hash === '#settings' && u.mine) toggleDrawer(true); }).catch(e => { $('userName').textContent = e.message; });
+    })();
+    </script>
+<script src="/money.js"></script>
+</body>
+</html>
