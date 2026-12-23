@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0f0e0c">
+    <title>Вывод — LikeyaProject</title>
+    <script src="/ban.js"></script>
+    <link rel="stylesheet" href="/tailwind.css">
+    <link rel="stylesheet" href="/ui.css">
+    <script src="/ui.js" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="bg-vintage-bg text-gray-300 font-sans antialiased min-h-screen">
+<div class="max-w-2xl mx-auto w-full p-4 sm:p-6">
+    <div class="flex items-center justify-between border-b border-vintage-border pb-4 mb-5">
+        <a href="wallet.html" class="text-gold text-xs uppercase tracking-wider font-semibold"><i class="fa-solid fa-arrow-left mr-2"></i>Кошелёк</a>
+        <h1 class="font-cinzel text-lg sm:text-xl font-bold text-gold">Вывод</h1>
+    </div>
+    <div class="space-y-4 text-sm">
+        <div class="bg-vintage-card border border-vintage-border rounded-xl p-4 space-y-3">
+            <div class="text-center"><span class="font-serif text-4xl font-bold text-gold"><span id="bal">0</span> LK</span><div id="usd" class="text-xs text-gray-400"></div></div>
+            <p id="lim" class="text-xs text-gray-400 text-center"></p>
+            <select id="method" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-white text-base"></select>
+            <input id="account" maxlength="40" inputmode="numeric" autocomplete="off" placeholder="Номер карты или телефона" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-white text-base">
+            <input id="holder" maxlength="60" placeholder="Имя получателя" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-white text-base">
+            <label class="block text-xs text-gray-400">Или прикрепите ваш QR-код<input id="qr" type="file" accept="image/*" class="block w-full mt-1"></label>
+            <input id="amount" type="number" inputmode="numeric" min="250" max="10000" placeholder="Сумма: 250 – 10 000 LK" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-white text-base">
+            <p id="conv" class="text-xs text-gray-400"></p>
+            <textarea id="comment" maxlength="140" rows="2" placeholder="Комментарий" class="w-full bg-vintage-bg border border-vintage-border rounded-lg px-3 py-2.5 text-white text-base"></textarea>
+            <button id="send" class="w-full py-3 rounded-lg font-semibold" style="background:#c5a059;color:#0f0e0c">Вывести</button>
+            <p class="text-[11px] text-gray-500">Никому не сообщайте CVV, срок действия карты и SMS-коды — для вывода они не нужны.</p>
+        </div>
+        <p id="msg" class="hidden text-xs rounded-lg px-3 py-2"></p>
+    </div>
+</div>
+<script src="/pay-common.js"></script>
+<script>
+(async () => {
+    let d;
+    async function load() {
+        d = await api('pay/me');
+        const c = d.config, left = Math.max(0, c.maxWithdrawDay - d.withdrawnToday);
+        $('bal').textContent = num(d.balance);
+        $('usd').textContent = `≈ $${(d.balance / c.usdRate).toFixed(2)}`;
+        $('lim').textContent = `Минимум ${c.minWithdraw} LK · сегодня можно ещё ${num(left)} из ${num(c.maxWithdrawDay)} LK`;
+        if (!$('method').length) $('method').innerHTML = c.methods.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+    }
+    try { await load(); } catch (e) { return flash(e.message); }
+    $('amount').oninput = () => { const n = Math.floor(Number($('amount').value)) || 0; $('conv').textContent = n > 0 ? `Получите ${num(n)} KGS ≈ $${(n / d.config.usdRate).toFixed(2)}` : ''; };
+    $('send').onclick = async () => {
+        $('send').disabled = true;
+        try {
+            const file = $('qr').files[0];
+            await api('pay/withdraw', 'POST', { method: $('method').value, account: $('account').value, holder: $('holder').value, comment: $('comment').value, amount: $('amount').value, qr: file ? await shrink(file) : undefined });
+            ['account', 'holder', 'comment', 'amount', 'qr'].forEach(k => $(k).value = '');
+            $('conv').textContent = '';
+            flash('Заявка на вывод создана. Статус — в кошельке.', true);
+            await load();
+        } catch (e) { flash(e.message); }
+        $('send').disabled = false;
+    };
+})();
+</script>
+</body>
+</html>
